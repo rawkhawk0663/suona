@@ -69,6 +69,13 @@ Der Bauplan (fünf Pakete) liegt als Artifact „Suona Bauplan“ beim Besitzer.
 - Nur bei **Noten lesen** (`nameFromStaff`) und **Wo liegt die Note?** (`fretFromStaff`, Antippen geht weiter). Nicht bei „Welcher Ton ist das?“ (man müsste nur den Punkt nachspielen) und „Note setzen“.
 - **Schiedsrichter** `core/audio/note_judge.dart` (`NoteJudge`): richtig nach 3 klaren gleichen Werten (≈0,15 s), falsch nach 4 (≈0,2 s), 8 Werte Schonzeit nach jeder Frage, der Ton der letzten Frage zählt erst nach einer Pause wieder (nachklingende Saite, Ton der App), nur Töne im Gitarrenbereich und höchstens 40 Cent daneben. Die Oktave zählt; die Rückmeldung sagt „eine Oktave zu hoch/tief“ oder welcher Ton gespielt wurde. Getestet auch mit erzeugten gezupften Saiten.
 
+## Lieder aus Scrivi (Wunsch des Besitzers: Scrivi als Werkzeug für Lehrpersonen)
+- Scrivi (Notenschreibprogramm der Familie) legt mit „An Suona senden“ ein Lied in `<Dokumente>/Suona-Eingang/<id>.json` (Format `scrivi-suona` v1: `id`, `title`, `chords` = Akkordname pro Takt oder null, `notes` = Melodie als Ton-Schlüssel wie `E4`, `F#4`). Ordner- und Dateinamen nie übersetzen.
+- Suona übernimmt **nur auf Knopfdruck** im Lehrerbereich (Lehrpläne → „Lieder aus Scrivi“ → „Aus Scrivi übernehmen“, nur am Computer; `SuonaState.importScriviSongs`, die Datei im Eingang wird danach gelöscht). Gespeichert in `Lieder/<id>.json` (`TeacherSong`, Format `suona-lied` v1, `core/music/teacher_song.dart`).
+- Akkord-Tour, Level „Lied begleiten“: Passt ein Lied zu den Akkorden des Kindes (`TeacherSong.fits`: alle Takt-Akkorde im Vorrat, mindestens zwei Takte), wird es statt eines erfundenen gespielt (`SuonaState.songFor`, `Song.fromBars`: gleiche Takte hintereinander zusammengefasst, beim Wiederholen nie zweimal derselbe). Akkordnamen über `TeacherSong.chordFromName` (H → B, „min“/„-“ → m, Bass nach „/“ fällt weg; unbekannte → Lied passt nie).
+- „Lehrplan aus der Melodie“: `TeacherSong.toCurriculum` (Töne in der Reihenfolge des ersten Auftretens, je drei pro Schritt), öffnet den Lehrplan-Editor zum Anpassen.
+- Datenschutz: in `privacy.dart` beschrieben (keine Kinderdaten, nur dieses Gerät).
+
 ## Lehrpläne
 - `Curriculum` = Schritte mit **neuen** Tönen. Eingebaut: guitarTALKS (Markus Engler), nur die Reihenfolge der Töne, keine Stücke oder Figuren aus dem Buch (Urheberrecht). Eigene Lehrpläne legt die Lehrperson an (`curriculum_editor.dart`), z. B. „Play Guitar Junior“ (macht der Besitzer selbst).
 - Jedes Profil hat `curriculumId` und `step` (wie weit das Kind ist, setzt die Lehrperson). Üben nimmt alle Töne bis `step`, die neuen Töne des aktuellen Schritts kommen doppelt so oft.

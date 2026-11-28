@@ -138,7 +138,13 @@ class _ChordQuizScreenState extends State<ChordQuizScreen> with SingleTickerProv
     _state = SuonaScope.read(context);
     _profile = _state.profiles.firstWhere((p) => p.id == widget.profileId);
     _lives = _cfg.lives;
-    if (_cfg.song) _song = Song.generate(_cfg.pool, _cfg.focus, _cfg.length, _random);
+    if (_cfg.song) {
+      // Lieder der Lehrperson (aus Scrivi) gehen vor, wenn das Kind alle ihre Akkorde kann
+      final own = _state.songFor(_cfg.pool, _random);
+      _song = own != null
+          ? Song.fromBars(own.title, own.chordBars!, _cfg.length)
+          : Song.generate(_cfg.pool, _cfg.focus, _cfg.length, _random);
+    }
     // Antwortknöpfe: alle Akkorde der Runde, mindestens drei.
     _options = [..._cfg.pool];
     for (final c in ChordLibrary.all) {

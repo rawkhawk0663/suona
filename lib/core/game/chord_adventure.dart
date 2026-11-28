@@ -236,6 +236,20 @@ class Song {
     tr('Ferien-Hymne', 'Holiday Anthem'),
   ];
 
+  /// Ein Lied der Lehrperson: ihre Akkordfolge, auf [length] Takte gekürzt bzw. wiederholt.
+  static Song fromBars(String title, List<Chord> chords, int length) {
+    if (chords.isEmpty) return Song(title, const []);
+    final bars = <Chord>[];
+    var i = 0;
+    while (bars.length < length && i < length * 4) {
+      final c = chords[i++ % chords.length];
+      // Beim Wiederholen nicht zweimal derselbe Akkord hintereinander (ausser es gibt nur einen)
+      if (bars.isNotEmpty && bars.last == c && chords.length > 1) continue;
+      bars.add(c);
+    }
+    return Song(title, bars);
+  }
+
   /// Ein Lied mit [length] Takten aus dem Vorrat, die neuen Akkorde kommen
   /// öfter vor. Zwei gleiche Takte folgen nie aufeinander: Es geht ums Wechseln.
   static Song generate(List<Chord> pool, Set<Chord> focus, int length, [Random? random]) {

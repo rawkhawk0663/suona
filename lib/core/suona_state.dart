@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math' show Random;
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter/material.dart' show ThemeMode;
 import 'package:path/path.dart' as p;
@@ -9,6 +13,7 @@ import 'music/chords.dart';
 import 'music/curriculum.dart';
 import 'music/note_names.dart';
 import 'music/pitch.dart';
+import 'music/teacher_song.dart';
 import 'profiles/json_files.dart';
 import 'profiles/profile.dart';
 
@@ -64,6 +69,7 @@ class SuonaState extends ChangeNotifier {
     : _profilesDir = JsonFolder(p.join(dataDir, 'Spielstaende')),
       _curriculaDir = JsonFolder(p.join(dataDir, 'Lehrplaene')),
       _chordCurriculaDir = JsonFolder(p.join(dataDir, 'Akkordplaene')),
+      _songsDir = JsonFolder(p.join(dataDir, 'Lieder')),
       _settingsFile = JsonFile(p.join(dataDir, 'einstellungen.json')),
       _presetsFile = JsonFile(p.join(dataDir, 'arcade_vorlagen.json'));
 
@@ -71,6 +77,7 @@ class SuonaState extends ChangeNotifier {
   final JsonFolder _profilesDir;
   final JsonFolder _curriculaDir;
   final JsonFolder _chordCurriculaDir;
+  final JsonFolder _songsDir;
   final JsonFile _settingsFile;
   final JsonFile _presetsFile;
 
@@ -79,6 +86,7 @@ class SuonaState extends ChangeNotifier {
   final List<Curriculum> _custom = [];
   final List<ChordCurriculum> _customChords = [];
   final List<ArcadePreset> _presets = [];
+  final List<TeacherSong> _songs = [];
   bool loaded = false;
 
   NoteNaming get naming => settings.naming;
@@ -107,6 +115,10 @@ class SuonaState extends ChangeNotifier {
           if (j['id'] is String) ChordCurriculum.fromJson(j),
       ])
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    _songs
+      ..clear()
+      ..addAll([for (final j in await _songsDir.readAll()) ?TeacherSong.fromJson(j)])
+      ..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
     final presets = await _presetsFile.read();
     _presets
       ..clear()
@@ -129,6 +141,53 @@ class SuonaState extends ChangeNotifier {
     _presets.add(ArcadePreset(id: const Uuid().v4(), name: name.trim(), settings: settings.copy()));
     notifyListeners();
     await _writePresets();
+  }
+
+  // ---------- Lieder aus Scrivi ----------
+
+  List<TeacherSong> get songs => List.unmodifiable(_songs);
+
+  /// Lieder aus dem Eingang übernehmen, den Scrivi auf dem Computer füllt
+  /// (`<Dokumente>/Suona-Eingang/*.json`). Nur auf Knopfdruck im Lehrerbereich; die Datei im
+  /// Eingang wird danach gelöscht. Gibt die Titel zurück.
+  Future<List<String>> importScriviSongs(Directory inbox) async {
+    final titles = <String>[];
+    if (!await inbox.exists()) return titles;
+    for (final f in inbox.listSync().whereType<File>()) {
+      if (!f.path.toLowerCase().endsWith('.json')) continue;
+      try {
+        final j = jsonDecode(await f.readAsString());
+        final song = j is Map<String, dynamic> ? TeacherSong.fromScrivi(j) : null;
+        if (song == null) continue;
+        await saveSong(song);
+        titles.add(song.title);
+        await f.delete();
+      } catch (_) {
+        // Halb geschrieben oder fremd: beim nächsten Mal nochmals
+      }
+    }
+    return titles;
+  }
+
+  Future<void> saveSong(TeacherSong song) async {
+    _songs
+      ..removeWhere((x) => x.id == song.id)
+      ..add(song)
+      ..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+    notifyListeners();
+    await _songsDir.write(song.id, song.toJson());
+  }
+
+  Future<void> deleteSong(TeacherSong song) async {
+    _songs.removeWhere((x) => x.id == song.id);
+    notifyListeners();
+    await _songsDir.delete(song.id);
+  }
+
+  /// Ein Lied der Lehrperson zum Begleiten, das nur Akkorde aus [pool] braucht (null = keines).
+  TeacherSong? songFor(List<Chord> pool, Random random) {
+    final fitting = _songs.where((s) => s.fits(pool)).toList();
+    return fitting.isEmpty ? null : fitting[random.nextInt(fitting.length)];
   }
 
   Future<void> deleteArcadePreset(ArcadePreset preset) async {

@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 import '../../app/error_log.dart';
 import '../../app/l10n.dart';
@@ -16,6 +18,7 @@ import '../../core/music/chords.dart';
 import '../../core/game/question.dart';
 import '../../core/music/curriculum.dart';
 import '../../core/music/note_names.dart';
+import '../../core/music/teacher_song.dart';
 import '../../core/profiles/profile.dart';
 import '../../core/suona_state.dart';
 import '../../widgets/visuals.dart';
@@ -597,6 +600,8 @@ class _CurriculaTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 32),
+        const _SongsSection(),
+        const SizedBox(height: 32),
         Text(tr('Arcade-Vorlagen', 'Arcade presets'), style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 4),
         Text(
@@ -637,6 +642,128 @@ class _CurriculaTab extends StatelessWidget {
           ),
       ],
     );
+  }
+}
+
+// ---------------------------------------------------------------- Lieder aus Scrivi
+
+/// Lieder, die die Lehrperson in Scrivi geschrieben und mit „An Suona senden“ geschickt hat.
+/// Übernommen wird nur auf Knopfdruck (Suona schaut nie von selbst nach).
+class _SongsSection extends StatelessWidget {
+  const _SongsSection();
+
+  /// Nur am Computer: Unter Android haben die Apps keinen gemeinsamen Ordner.
+  static bool get _available => Platform.isWindows || Platform.isLinux || Platform.isMacOS;
+
+  Future<void> _import(BuildContext context) async {
+    final state = SuonaScope.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final docs = await getApplicationDocumentsDirectory();
+    final titles = await state.importScriviSongs(Directory(p.join(docs.path, 'Suona-Eingang')));
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          titles.isEmpty
+              ? tr(
+                  'Keine neuen Lieder. In Scrivi: Menü Datei → An Suona senden.',
+                  'No new songs. In Scrivi: menu File → Send to Suona.',
+                )
+              : tr('Übernommen: ${titles.join(', ')}', 'Taken over: ${titles.join(', ')}'),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = SuonaScope.of(context);
+    final naming = state.naming;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(tr('Lieder aus Scrivi', 'Songs from Scrivi'), style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 4),
+        Text(
+          tr(
+            'Lieder, die du in Scrivi schreibst und mit „An Suona senden“ schickst. In der Akkord-Tour begleitet '
+                'das Kind beim Auftritt ein solches Lied, sobald es alle seine Akkorde kann. Aus der Melodie '
+                'kannst du einen Lehrplan machen.',
+            'Songs you write in Scrivi and send with “Send to Suona”. In the chord tour, the child accompanies '
+                'such a song at the concert as soon as they know all its chords. You can turn the melody into a '
+                'curriculum.',
+          ),
+          style: TextStyle(color: SuonaColors.muted),
+        ),
+        const SizedBox(height: 8),
+        if (state.songs.isEmpty) Text(tr('Noch keine Lieder.', 'No songs yet.')),
+        for (final s in state.songs)
+          Card(
+            margin: const EdgeInsets.only(bottom: 10),
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+              leading: const Icon(Icons.queue_music_rounded, size: 32),
+              title: Text(
+                s.title.isEmpty ? tr('Ohne Titel', 'Untitled') : s.title,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              subtitle: Text(_summary(s, naming)),
+              trailing: Wrap(
+                spacing: 4,
+                children: [
+                  if (s.notes.isNotEmpty)
+                    IconButton(
+                      tooltip: tr('Lehrplan aus der Melodie', 'Curriculum from the melody'),
+                      icon: const Icon(Icons.route_rounded),
+                      onPressed: () {
+                        final c = s.toCurriculum(state.newCurriculumId());
+                        Navigator.of(
+                          context,
+                        ).push(MaterialPageRoute<void>(builder: (_) => CurriculumEditor(curriculum: c)));
+                      },
+                    ),
+                  IconButton(
+                    tooltip: tr('Löschen', 'Delete'),
+                    icon: const Icon(Icons.delete_outline_rounded),
+                    onPressed: () async {
+                      if (await _confirm(
+                        context,
+                        tr('Lied „${s.title}“ löschen?', 'Delete song “${s.title}”?'),
+                        tr('Lehrpläne daraus bleiben.', 'Curricula made from it stay.'),
+                      )) {
+                        await state.deleteSong(s);
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        if (_available)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FilledButton.icon(
+              onPressed: () => _import(context),
+              icon: const Icon(Icons.download_rounded),
+              label: Text(tr('Aus Scrivi übernehmen', 'Take over from Scrivi')),
+            ),
+          ),
+      ],
+    );
+  }
+
+  String _summary(TeacherSong s, NoteNaming naming) {
+    final bars = s.chordBars;
+    final parts = <String>[];
+    if (s.chords.any((c) => c != null)) {
+      if (bars == null) {
+        parts.add(tr('Akkorde, die Suona nicht kennt', 'chords Suona doesn’t know'));
+      } else {
+        final names = <String>{for (final c in bars) chordName(c, naming)};
+        parts.add('${tr('Akkorde', 'Chords')}: ${names.join(' ')}');
+      }
+    }
+    if (s.notes.isNotEmpty) parts.add('${s.notes.toSet().length} ${tr('Töne', 'notes')}');
+    return parts.join(' · ');
   }
 }
 
