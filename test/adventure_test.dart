@@ -32,19 +32,47 @@ void main() {
       expect(Adventure.stepsOf(7, 3).$2, 2);
     });
 
-    test('Freischalten: Auftritt und Lehrplan-Schritt', () {
+    test('Freischalten: Auftritt und genug Sterne, Lehrplan rückt nach', () {
       final c = BuiltInCurricula.guitarTalks;
       final p = Profile(id: 'x', nickname: 'Mia', character: Character.luna, step: 0);
+      expect(p.difficulty.starsToAdvance, 10);
       expect(Adventure.levelOpen(p, c, 0, 0), isTrue);
       expect(Adventure.levelOpen(p, c, 0, 1), isFalse);
+      expect(Adventure.lockOf(p, c, 1), StationLock.previous);
       for (var l = 0; l < 6; l++) {
-        Adventure.record(p, c.id, 0, l, 2);
+        Adventure.record(p, c.id, 0, l, 1);
       }
-      // Station 1 braucht Schritt 1 im Lehrplan.
-      expect(Adventure.lockOf(p, c, 1), StationLock.teacher);
-      p.step = 1;
+      // Auftritt geschafft, aber erst 6 von 10 Sternen.
+      expect(Adventure.lockOf(p, c, 1), StationLock.stars);
+      expect(Adventure.missingStars(p, c, 1), 4);
+      expect(Adventure.openCount(p, c), 1);
+      Adventure.advance(p, c);
+      expect(p.step, 0);
+      // Level nochmals spielen: das beste Ergebnis zählt.
+      Adventure.record(p, c.id, 0, 2, 3);
+      Adventure.record(p, c.id, 0, 3, 3);
+      expect(Adventure.starsIn(p, c.id, 0), 10);
       expect(Adventure.lockOf(p, c, 1), isNull);
+      expect(Adventure.openCount(p, c), 2);
+      Adventure.advance(p, c);
+      expect(p.step, Adventure.stepsOf(1, c.steps.length).$1);
       expect(Adventure.lockOf(p, c, 2), StationLock.previous);
+    });
+
+    test('Freischalten: Lehrperson zieht vor, Begonnenes bleibt offen, Stufe zählt', () {
+      final c = BuiltInCurricula.guitarTalks;
+      final p = Profile(id: 'x', nickname: 'Mia', character: Character.luna, step: 0);
+      Adventure.record(p, c.id, 0, Adventure.concertLevel, 1);
+      expect(Adventure.lockOf(p, c, 1), StationLock.stars);
+      // „Ist bei“ im Lehrerbereich weiter gesetzt: der Auftritt reicht.
+      p.step = Adventure.stepsOf(1, c.steps.length).$1;
+      expect(Adventure.lockOf(p, c, 1), isNull);
+      Adventure.record(p, c.id, 1, 0, 1);
+      p.step = 0;
+      // Schon begonnen: bleibt offen, auch ohne genug Sterne davor.
+      expect(Adventure.lockOf(p, c, 1), isNull);
+      expect(Difficulty.mini.starsToAdvance, lessThan(Difficulty.pro.starsToAdvance));
+      expect(Difficulty.pro.starsToAdvance, lessThanOrEqualTo(Adventure.maxStarsPerStation));
     });
 
     test('Bestes Ergebnis zählt, erstes Schaffen gibt Bonus', () {

@@ -117,13 +117,36 @@ class ChordTour {
 
   static bool stationDone(Profile p, String cid, int station) => stars(p, cid, station, concertLevel) > 0;
 
-  /// Warum eine Etappe (noch) zu ist; null = offen.
+  /// Sterne einer Etappe (höchstens 18).
+  static int starsIn(Profile p, String cid, int station) => progressOf(p, cid)[station].fold(0, (a, b) => a + b);
+
+  /// Warum eine Etappe (noch) zu ist; null = offen. Gleiche Regel wie im
+  /// Noten-Abenteuer ([Adventure.lockOf]): Auftritt geschafft und genug Sterne.
   static StationLock? lockOf(Profile p, ChordCurriculum c, int station) {
     if (station == 0) return null;
     if (!stationDone(p, c.id, station - 1)) return StationLock.previous;
+    if (starsIn(p, c.id, station) > 0) return null;
+    if (starsIn(p, c.id, station - 1) >= p.difficulty.starsToAdvance) return null;
     final (from, _) = Adventure.stepsOf(station, c.steps.length);
-    if (p.chordStep < from) return StationLock.teacher;
-    return null;
+    final (before, _) = Adventure.stepsOf(station - 1, c.steps.length);
+    if (from > before && p.chordStep >= from) return null;
+    return StationLock.stars;
+  }
+
+  /// Wie viele Etappen der Reihe nach offen sind (mindestens 1).
+  static int openCount(Profile p, ChordCurriculum c) {
+    var n = 1;
+    while (n < stationCount && lockOf(p, c, n) == null) {
+      n++;
+    }
+    return n;
+  }
+
+  /// Nach einem Ergebnis rückt der Akkord-Lehrplan-Schritt nach.
+  static void advance(Profile p, ChordCurriculum c) {
+    final open = openCount(p, c);
+    final (from, _) = Adventure.stepsOf(open - 1, c.steps.length);
+    if (p.chordStep < from) p.chordStep = from;
   }
 
   static bool levelOpen(Profile p, ChordCurriculum c, int station, int level) {

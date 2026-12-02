@@ -25,6 +25,7 @@ import '../../widgets/game_parts.dart';
 import '../../widgets/visuals.dart';
 import '../../widgets/staff.dart';
 import '../adventure/adventure_launch.dart';
+import '../adventure/tour.dart';
 import 'result_screen.dart';
 
 enum QuizMode { practice, arcade }
@@ -386,7 +387,13 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
     final crowdGone = _crowd <= 0;
     final stars = crowdGone ? 0 : Adventure.starsForRound(correct, widget.config.length);
     final passed = stars > 0;
+    final curriculum = _state.curriculumOf(_profile);
+    final openBefore = Adventure.openCount(_profile, curriculum);
     final first = Adventure.record(_profile, adv.curriculumId, adv.station, adv.level, stars);
+    // Genug Sterne: Die nächste Station geht von selbst auf, der Lehrplan rückt nach.
+    Adventure.advance(_profile, curriculum);
+    final openAfter = Adventure.openCount(_profile, curriculum);
+    final note = unlockNote(const NoteTour(), _state, _profile, adv.station, openBefore, openAfter);
     final bonus = first ? Adventure.firstClearBonus(adv.level) : 0;
     _profile
       ..coins += bonus
@@ -411,7 +418,13 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
           stars: stars,
           newRecord: false,
           streakEvent: streak,
-          adventure: AdventureOutcome(passed: passed, crowdGone: crowdGone, firstClear: first),
+          adventure: AdventureOutcome(
+            passed: passed,
+            crowdGone: crowdGone,
+            firstClear: first,
+            note: note,
+            unlocked: openAfter > openBefore,
+          ),
         ),
       ),
     );

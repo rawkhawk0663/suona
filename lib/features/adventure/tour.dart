@@ -35,8 +35,40 @@ abstract class TourSpec {
   IconData stationIcon(int station);
   String levelName(int level);
 
-  /// Text, wenn die Lehrperson eine Station noch nicht freigegeben hat.
-  String get teacherLockText;
+  /// Akkord-Tour (Etappen) statt Noten-Abenteuer (Stationen): nur für die Texte.
+  bool chordTour() => false;
+
+  /// So viele Sterne braucht eine Station, damit die nächste aufgeht (nach Stufe).
+  int starsNeeded(Profile p) => p.difficulty.starsToAdvance;
+
+  /// Sterne in einer Station.
+  int starsIn(SuonaState s, Profile p, int station) => progress(s, p)[station].fold(0, (a, b) => a + b);
+
+  /// Wie viele Sterne in der Station vor [station] noch fehlen (0 = genug).
+  int missingStars(SuonaState s, Profile p, int station) =>
+      station == 0 ? 0 : (starsNeeded(p) - starsIn(s, p, station - 1)).clamp(0, 99);
+
+  /// Kindgerechter Satz, warum [station] noch zu ist (null = offen).
+  String? lockText(SuonaState s, Profile p, int station) {
+    final lock = lockOf(s, p, station);
+    if (lock == null) return null;
+    final prev = stationName(station - 1);
+    if (lock == StationLock.previous) {
+      return tr('Schaff zuerst den Auftritt in „$prev“.', 'First play the concert at “$prev”.');
+    }
+    final missing = missingStars(s, p, station);
+    final have = starsIn(s, p, station - 1);
+    final need = starsNeeded(p);
+    return missing == 1
+        ? tr(
+            'Noch 1 Stern in „$prev“, dann geht es weiter! ($have von $need)',
+            'Just 1 more star at “$prev” and you can go on! ($have of $need)',
+          )
+        : tr(
+            'Sammle noch $missing Sterne in „$prev“, dann geht es weiter. ($have von $need) Spiel Level nochmals für mehr Sterne.',
+            'Collect $missing more stars at “$prev” to go on. ($have of $need) Replay levels for more stars.',
+          );
+  }
 
   List<List<int>> progress(SuonaState s, Profile p);
   StationLock? lockOf(SuonaState s, Profile p, int station);
@@ -68,12 +100,6 @@ class NoteTour extends TourSpec {
 
   @override
   String levelName(int level) => Adventure.levelName(level);
-
-  @override
-  String get teacherLockText => tr(
-    'Die neuen Töne dieser Station lernst du zuerst im Unterricht. Deine Lehrperson schaltet sie frei.',
-    'You learn the new notes of this station in your lesson first. Your teacher unlocks them.',
-  );
 
   @override
   List<List<int>> progress(SuonaState s, Profile p) => Adventure.progressOf(p, s.curriculumOf(p).id);
@@ -151,4 +177,18 @@ class NoteTour extends TourSpec {
     }
   }
   return (station: tour.stationCount - 1, level: tour.concertLevel, waiting: false, done: true);
+}
+
+/// Was nach einem Level im Abenteuer über die nächste Station zu sagen ist.
+/// [openBefore] = offene Stationen vor dem Eintragen des Ergebnisses.
+String? unlockNote(TourSpec tour, SuonaState s, Profile p, int station, int openBefore, int openAfter) {
+  final word = tour.chordTour() ? tr('Etappe', 'stop') : tr('Station', 'station');
+  if (openAfter > openBefore) {
+    final name = tour.stationName(openAfter - 1);
+    return tr('Neue $word frei: „$name“!', 'New $word unlocked: “$name”!');
+  }
+  // Nur melden, wenn die nächste Station bloss noch auf Sterne wartet.
+  final next = station + 1;
+  if (next >= tour.stationCount || tour.lockOf(s, p, next) != StationLock.stars) return null;
+  return tour.lockText(s, p, next);
 }

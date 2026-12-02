@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../app/l10n.dart';
 import '../../app/theme.dart';
+import '../../core/profiles/profile.dart';
 import '../../core/suona_state.dart';
 import '../../widgets/visuals.dart';
 import 'tour.dart';
@@ -33,6 +35,11 @@ class StationScreen extends StatelessWidget {
               info: tour.levelInfo(state, p, station, l),
               onTap: () => tour.startLevel(context, state, p, station, l),
             ),
+          ),
+        if (station + 1 < tour.stationCount)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: _NextStationCard(tour: tour, state: state, profile: p, station: station),
           ),
       ],
     );
@@ -149,6 +156,71 @@ class _LevelTile extends StatelessWidget {
             i < stars
                 ? GradientTint(colors: SuonaColors.sun, child: Icon(Icons.star_rounded, size: context.compact ? 22 : 30, color: Colors.white))
                 : Icon(Icons.star_rounded, size: context.compact ? 22 : 30, color: SuonaColors.muted.withValues(alpha: 0.3)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Unter den Leveln: was es für die nächste Station braucht (Auftritt und Sterne).
+class _NextStationCard extends StatelessWidget {
+  const _NextStationCard({required this.tour, required this.state, required this.profile, required this.station});
+  final TourSpec tour;
+  final SuonaState state;
+  final Profile profile;
+  final int station;
+
+  @override
+  Widget build(BuildContext context) {
+    final small = context.compact;
+    final next = station + 1;
+    final name = tour.stationName(next);
+    final lock = tour.lockOf(state, profile, next);
+    final have = tour.starsIn(state, profile, station);
+    final need = tour.starsNeeded(profile);
+    final concertDone = tour.progress(state, profile)[station][tour.concertLevel] > 0;
+    if (lock == null) {
+      return SuonaCard(
+        padding: EdgeInsets.all(small ? 10 : 14),
+        child: Row(
+          children: [
+            GradientIcon(Icons.lock_open_rounded, colors: SuonaColors.mint, size: small ? 36 : 44, circle: true),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(tr('„$name“ ist offen!', '“$name” is open!'), style: display(small ? 16 : 18)),
+            ),
+          ],
+        ),
+      );
+    }
+    return SuonaCard(
+      padding: EdgeInsets.all(small ? 10 : 14),
+      child: Row(
+        children: [
+          GradientIcon(Icons.star_rounded, colors: SuonaColors.sun, size: small ? 36 : 44, circle: true),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(tr('So geht „$name“ auf', 'How to open “$name”'), style: display(small ? 15 : 17)),
+                const SizedBox(height: 4),
+                Text(
+                  [
+                    concertDone
+                        ? tr('✓ Auftritt geschafft', '✓ Concert played')
+                        : tr('Auftritt schaffen', 'Play the concert'),
+                    have >= need
+                        ? tr('✓ $need Sterne gesammelt', '✓ $need stars collected')
+                        : tr('$have von $need Sternen gesammelt', '$have of $need stars collected'),
+                  ].join(' · '),
+                  style: body(small ? 13 : 14.5, color: SuonaColors.muted),
+                ),
+                const SizedBox(height: 6),
+                GradientBar(value: have / need, height: small ? 6 : 8, colors: SuonaColors.sun),
+              ],
+            ),
+          ),
         ],
       ),
     );

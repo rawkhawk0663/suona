@@ -285,8 +285,8 @@ class _ProfileCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               tr(
-                'Stufe im Abenteuer: ${profile.difficulty.help} Gespeichert wird nur die Stufe, nicht das Alter.',
-                'Adventure level: ${profile.difficulty.help} Only the level is stored, not the age.',
+                'Stufe im Abenteuer: ${profile.difficulty.help} Die nächste Station geht von selbst auf, wenn der Auftritt geschafft ist und ${profile.difficulty.starsToAdvance} von 18 Sternen gesammelt sind. Gespeichert wird nur die Stufe, nicht das Alter.',
+                'Adventure level: ${profile.difficulty.help} The next station opens by itself once the concert is played and ${profile.difficulty.starsToAdvance} of 18 stars are collected. Only the level is stored, not the age.',
               ),
               style: TextStyle(color: SuonaColors.muted),
             ),
@@ -1079,8 +1079,9 @@ class _ChordSection extends StatelessWidget {
       if (ChordTour.stationDone(profile, c.id, s)) done++;
     }
     final next = done < ChordTour.stationCount ? done : null;
-    final waits = next != null && ChordTour.lockOf(profile, c, next) == StationLock.teacher;
-    final (from, _) = next == null ? (0, 0) : Adventure.stepsOf(next, c.steps.length);
+    final waits = next != null && ChordTour.lockOf(profile, c, next) == StationLock.stars;
+    final have = next == null || next == 0 ? 0 : ChordTour.starsIn(profile, c.id, next - 1);
+    final need = profile.difficulty.starsToAdvance;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1126,8 +1127,8 @@ class _ChordSection extends StatelessWidget {
                       ? tr('Akkord-Tour: alle 8 Etappen geschafft!', 'Chord tour: all 8 stops done!')
                       : waits
                       ? tr(
-                          'Akkord-Tour: $done von 8 Etappen. Wartet auf Schritt ${from + 1} („${c.steps[from].title}“), damit „${ChordTour.stationName(next)}“ aufgeht.',
-                          'Chord tour: $done of 8 stops. Waiting for step ${from + 1} (“${c.steps[from].title}”) to open “${ChordTour.stationName(next)}”.',
+                          'Akkord-Tour: $done von 8 Etappen. „${ChordTour.stationName(next)}“ geht auf bei $need Sternen in „${ChordTour.stationName(next - 1)}“ (jetzt $have). Mit „Ist bei“ kannst du vorziehen.',
+                          'Chord tour: $done of 8 stops. “${ChordTour.stationName(next)}” opens at $need stars in “${ChordTour.stationName(next - 1)}” (now $have). Use “Currently at” to move ahead.',
                         )
                       : tr(
                           'Akkord-Tour: $done von 8 Etappen, jetzt in „${ChordTour.stationName(next)}“.',
@@ -1163,8 +1164,9 @@ class _AdventureLine extends StatelessWidget {
       if (Adventure.stationDone(p, c.id, s)) done++;
     }
     final next = done < Adventure.stationCount ? done : null;
-    final waits = next != null && Adventure.lockOf(p, c, next) == StationLock.teacher;
-    final (from, _) = next == null ? (0, 0) : Adventure.stepsOf(next, c.steps.length);
+    final waits = next != null && Adventure.lockOf(p, c, next) == StationLock.stars;
+    final have = next == null || next == 0 ? 0 : Adventure.starsIn(p, c.id, next - 1);
+    final need = p.difficulty.starsToAdvance;
     return Row(
       children: [
         Icon(Icons.map_rounded, color: SuonaColors.muted),
@@ -1175,8 +1177,8 @@ class _AdventureLine extends StatelessWidget {
                 ? tr('Abenteuer: alle 8 Stationen geschafft!', 'Adventure: all 8 stations done!')
                 : waits
                 ? tr(
-                    'Abenteuer: $done von 8 Stationen. Wartet auf Schritt ${from + 1} („${c.steps[from].title}“), damit „${Adventure.stationName(next)}“ aufgeht.',
-                    'Adventure: $done of 8 stations. Waiting for step ${from + 1} (“${c.steps[from].title}”) to open “${Adventure.stationName(next)}”.',
+                    'Abenteuer: $done von 8 Stationen. „${Adventure.stationName(next)}“ geht auf bei $need Sternen in „${Adventure.stationName(next - 1)}“ (jetzt $have). Mit „Ist bei“ kannst du vorziehen.',
+                    'Adventure: $done of 8 stations. “${Adventure.stationName(next)}” opens at $need stars in “${Adventure.stationName(next - 1)}” (now $have). Use “Currently at” to move ahead.',
                   )
                 : tr(
                     'Abenteuer: $done von 8 Stationen, jetzt in „${Adventure.stationName(next)}“.',

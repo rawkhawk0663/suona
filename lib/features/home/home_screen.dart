@@ -5,6 +5,7 @@ import '../../app/theme.dart';
 import '../../core/profiles/profile.dart';
 import '../../core/suona_state.dart';
 import '../../widgets/visuals.dart';
+import '../../core/game/adventure.dart';
 import '../../core/game/badges.dart';
 import '../adventure/adventure_map_screen.dart';
 import '../arcade/arcade_setup_screen.dart';
@@ -359,13 +360,31 @@ class _AdventureCard extends StatelessWidget {
     const tour = NoteTour();
     final next = nextStop(tour, state, profile);
     final info = next.done ? null : tour.levelInfo(state, profile, next.station, next.level);
+    // Die nächste Station wartet nur noch auf Sterne in der vorigen.
+    final starsWait = next.waiting && tour.lockOf(state, profile, next.station) == StationLock.stars;
+    final missing = starsWait ? tour.missingStars(state, profile, next.station) : 0;
+    final have = starsWait ? tour.starsIn(state, profile, next.station - 1) : 0;
+    final need = tour.starsNeeded(profile);
+    final prevName = next.station > 0 ? tour.stationName(next.station - 1) : '';
     final title = next.done
         ? tr('Alles geschafft!', 'All done!')
+        : starsWait
+        ? (missing == 1
+              ? tr('Noch 1 Stern bis „${tour.stationName(next.station)}“', '1 more star to “${tour.stationName(next.station)}”')
+              : tr(
+                  'Noch $missing Sterne bis „${tour.stationName(next.station)}“',
+                  '$missing more stars to “${tour.stationName(next.station)}”',
+                ))
         : '${tour.stationName(next.station)} · ${tour.levelName(next.level)}';
     final line = next.done
         ? tr('Du hast im Stadion gespielt. Spiel Level nochmals für mehr Sterne.', 'You played the stadium. Replay levels for more stars.')
+        : starsWait
+        ? tr(
+            'Spiel Level im „$prevName“ nochmals, das beste Ergebnis zählt.',
+            'Replay levels at “$prevName”, your best result counts.',
+          )
         : next.waiting
-        ? tr('Die nächste Station gibt deine Lehrperson frei.', 'Your teacher unlocks the next station.')
+        ? (tour.lockText(state, profile, next.station) ?? '')
         : [
             tr('Level ${next.level + 1} von ${tour.levelsPerStation}', 'Level ${next.level + 1} of ${tour.levelsPerStation}'),
             if (info?.time != null) info!.time!,
@@ -415,8 +434,9 @@ class _AdventureCard extends StatelessWidget {
                 SizedBox(width: small ? 10 : 16),
                 if (!next.done && context.screenSize.width >= 560)
                   _Ring(
-                    value: next.level / tour.levelsPerStation,
-                    label: '${next.level}/${tour.levelsPerStation}',
+                    value: starsWait ? have / need : next.level / tour.levelsPerStation,
+                    label: starsWait ? '$have/$need' : '${next.level}/${tour.levelsPerStation}',
+                    star: starsWait,
                     size: small ? 58 : 92,
                   ),
                 SizedBox(width: small ? 10 : 16),
@@ -458,10 +478,13 @@ class _AdventureCard extends StatelessWidget {
 
 /// Fortschrittsring: geschaffte Level der Station.
 class _Ring extends StatelessWidget {
-  const _Ring({required this.value, required this.label, this.size = 92});
+  const _Ring({required this.value, required this.label, this.size = 92, this.star = false});
   final double value;
   final String label;
   final double size;
+
+  /// Zählt Sterne (kleiner Stern über der Zahl).
+  final bool star;
 
   @override
   Widget build(BuildContext context) {
@@ -483,7 +506,15 @@ class _Ring extends StatelessWidget {
             color: Colors.white,
             backgroundColor: Colors.transparent,
           ),
-          Center(child: Text(label, style: display(size * 0.24, color: Colors.white))),
+          Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (star) Icon(Icons.star_rounded, color: Colors.white, size: size * 0.2),
+                Text(label, style: display(size * (star ? 0.2 : 0.24), color: Colors.white)),
+              ],
+            ),
+          ),
         ],
       ),
     );

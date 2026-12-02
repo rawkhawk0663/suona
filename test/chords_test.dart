@@ -105,14 +105,18 @@ void main() {
       expect(mini.timeLimit!.inSeconds, greaterThan(pro.timeLimit!.inSeconds));
     });
 
-    test('Etappen öffnen sich nach Auftritt und Lehrperson', () {
+    test('Etappen öffnen sich nach Auftritt und genug Sternen', () {
       final p = Profile(id: 'x', nickname: 'Mia', character: Character.luna);
       expect(ChordTour.lockOf(p, c, 0), isNull);
       expect(ChordTour.lockOf(p, c, 1), StationLock.previous);
       ChordTour.record(p, c.id, 0, ChordTour.concertLevel, 2);
-      expect(ChordTour.lockOf(p, c, 1), StationLock.teacher);
-      p.chordStep = 1;
+      expect(ChordTour.lockOf(p, c, 1), StationLock.stars);
+      for (var l = 0; l < ChordTour.concertLevel; l++) {
+        ChordTour.record(p, c.id, 0, l, 2);
+      }
       expect(ChordTour.lockOf(p, c, 1), isNull);
+      ChordTour.advance(p, c);
+      expect(p.chordStep, Adventure.stepsOf(1, c.steps.length).$1);
       // Getrennt vom Noten-Abenteuer, und als Datei hin und zurück.
       expect(p.adventure, isEmpty);
       final again = Profile.fromJson(jsonDecode(jsonEncode(p.toJson())) as Map<String, dynamic>);

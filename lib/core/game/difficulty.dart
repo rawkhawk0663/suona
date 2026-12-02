@@ -5,12 +5,13 @@ import '../../app/l10n.dart';
 /// (Kinderschutz: so wenig Daten wie möglich).
 ///
 /// Sie bestimmt im Abenteuer, wie viel Zeit es pro Ton gibt, wie geduldig das
-/// Publikum ist und wie lang die Level sind.
+/// Publikum ist, wie lang die Level sind und wie viele Sterne es für die
+/// nächste Station braucht.
 enum Difficulty {
-  mini(timeFactor: 1.6, lossFactor: 0.6, gain: 0.10, untimedRehearsal: 4, untimedFretboard: 2, shorter: true),
-  junior(timeFactor: 1.3, lossFactor: 0.8, gain: 0.09, untimedRehearsal: 3, untimedFretboard: 1, shorter: false),
-  teen(timeFactor: 1.0, lossFactor: 1.0, gain: 0.08, untimedRehearsal: 2, untimedFretboard: 1, shorter: false),
-  pro(timeFactor: 0.8, lossFactor: 1.2, gain: 0.07, untimedRehearsal: 1, untimedFretboard: 0, shorter: false);
+  mini(timeFactor: 1.6, lossFactor: 0.6, gain: 0.10, untimedRehearsal: 4, untimedFretboard: 2, shorter: true, starsToAdvance: 9),
+  junior(timeFactor: 1.3, lossFactor: 0.8, gain: 0.09, untimedRehearsal: 3, untimedFretboard: 1, shorter: false, starsToAdvance: 10),
+  teen(timeFactor: 1.0, lossFactor: 1.0, gain: 0.08, untimedRehearsal: 2, untimedFretboard: 1, shorter: false, starsToAdvance: 12),
+  pro(timeFactor: 0.8, lossFactor: 1.2, gain: 0.07, untimedRehearsal: 1, untimedFretboard: 0, shorter: false, starsToAdvance: 13);
 
   const Difficulty({
     required this.timeFactor,
@@ -19,6 +20,7 @@ enum Difficulty {
     required this.untimedRehearsal,
     required this.untimedFretboard,
     required this.shorter,
+    required this.starsToAdvance,
   });
 
   /// Mehr oder weniger Zeit pro Ton als die Grundzeit.
@@ -38,6 +40,10 @@ enum Difficulty {
 
   /// Kürzere Level (für die Jüngsten).
   final bool shorter;
+
+  /// So viele Sterne (von 18) braucht eine Station im Abenteuer und in der
+  /// Akkord-Tour, damit die nächste aufgeht.
+  final int starsToAdvance;
 
   /// Standard für bestehende und neue Profile.
   static const standard = Difficulty.junior;

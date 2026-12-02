@@ -20,6 +20,7 @@ import '../../widgets/visuals.dart';
 import '../../widgets/staff.dart';
 import '../quiz/quiz_screen.dart' show LifePick, PedalButton;
 import '../quiz/result_screen.dart';
+import '../adventure/tour.dart';
 import 'chord_launch.dart';
 
 enum ChordQuizMode { practice, arcade }
@@ -337,9 +338,20 @@ class _ChordQuizScreenState extends State<ChordQuizScreen> with SingleTickerProv
     if (adv != null) {
       final crowdGone = _crowd <= 0;
       stars = crowdGone ? 0 : Adventure.starsForRound(correct, _total);
+      final curriculum = _state.chordCurriculumOf(_profile);
+      final openBefore = ChordTour.openCount(_profile, curriculum);
       final first = ChordTour.record(_profile, adv.curriculumId, adv.station, adv.level, stars);
+      // Genug Sterne: Die nächste Etappe geht von selbst auf, der Akkord-Lehrplan rückt nach.
+      ChordTour.advance(_profile, curriculum);
+      final openAfter = ChordTour.openCount(_profile, curriculum);
       bonus = first ? Adventure.firstClearBonus(adv.level) : 0;
-      outcome = AdventureOutcome(passed: stars > 0, crowdGone: crowdGone, firstClear: first);
+      outcome = AdventureOutcome(
+        passed: stars > 0,
+        crowdGone: crowdGone,
+        firstClear: first,
+        note: unlockNote(const ChordTourSpec(), _state, _profile, adv.station, openBefore, openAfter),
+        unlocked: openAfter > openBefore,
+      );
     } else if (_arcade) {
       newRecord = _coins > (_profile.arcadeBests[ChordQuizConfig.recordKey] ?? 0);
       if (newRecord) _profile.arcadeBests[ChordQuizConfig.recordKey] = _coins;

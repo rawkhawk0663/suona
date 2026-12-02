@@ -2,7 +2,6 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import '../../app/l10n.dart';
 import '../../app/theme.dart';
 import '../../core/game/adventure.dart';
 import '../../core/profiles/profile.dart';
@@ -68,21 +67,14 @@ class AdventureMapScreen extends StatelessWidget {
                       progress: progress,
                       tour: tour,
                       lockOf: (s) => tour.lockOf(state, p, s),
+                      starHint: (s) => tour.lockOf(state, p, s) == StationLock.stars
+                          ? '${tour.starsIn(state, p, s - 1)}/${tour.starsNeeded(p)}'
+                          : null,
                       onOpen: (s) {
-                        final lock = tour.lockOf(state, p, s);
+                        final lock = tour.lockText(state, p, s);
                         if (lock != null) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                lock == StationLock.previous
-                                    ? tr(
-                                        'Schaff zuerst den Auftritt in „${tour.stationName(s - 1)}“.',
-                                        'First play the concert at “${tour.stationName(s - 1)}”.',
-                                      )
-                                    : tour.teacherLockText,
-                                style: body(17),
-                              ),
-                            ),
+                            SnackBar(content: Text(lock, style: body(17))),
                           );
                           return;
                         }
@@ -112,6 +104,7 @@ class _MapView extends StatelessWidget {
     required this.current,
     required this.progress,
     required this.lockOf,
+    required this.starHint,
     required this.onOpen,
   });
 
@@ -121,6 +114,9 @@ class _MapView extends StatelessWidget {
   final int current;
   final List<List<int>> progress;
   final StationLock? Function(int) lockOf;
+
+  /// „9/12“ Sterne für eine Station, die nur noch auf Sterne wartet.
+  final String? Function(int) starHint;
   final ValueChanged<int> onOpen;
 
   /// Lage der Stationen: zickzack von links unten nach rechts oben.
@@ -154,6 +150,7 @@ class _MapView extends StatelessWidget {
               station: s,
               size: node,
               locked: lockOf(s),
+              starHint: starHint(s),
               stars: progress[s],
               isCurrent: s == current,
               profile: profile,
@@ -208,9 +205,11 @@ class _StationNode extends StatelessWidget {
     required this.isCurrent,
     required this.profile,
     required this.onTap,
+    this.starHint,
   });
 
   final TourSpec tour;
+  final String? starHint;
   final int station;
   final double size;
   final StationLock? locked;
@@ -274,6 +273,16 @@ class _StationNode extends StatelessWidget {
             Text(
               '$cleared/${Adventure.levelsPerStation}',
               style: body(14, color: SuonaColors.muted),
+            )
+          else if (starHint != null)
+            // Wartet nur noch auf Sterne in der vorigen Station.
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GradientTint(colors: SuonaColors.sun, child: const Icon(Icons.star_rounded, size: 16, color: Colors.white)),
+                const SizedBox(width: 2),
+                Text(starHint!, style: body(14, color: SuonaColors.muted, weight: FontWeight.w600)),
+              ],
             ),
         ],
       ),

@@ -9,10 +9,22 @@ import '../../widgets/visuals.dart';
 
 /// Ergebnis eines Abenteuer-Levels.
 class AdventureOutcome {
-  const AdventureOutcome({required this.passed, required this.crowdGone, required this.firstClear});
+  const AdventureOutcome({
+    required this.passed,
+    required this.crowdGone,
+    required this.firstClear,
+    this.note,
+    this.unlocked = false,
+  });
   final bool passed;
   final bool crowdGone;
   final bool firstClear;
+
+  /// Neue Station frei, oder wie viele Sterne für die nächste noch fehlen.
+  final String? note;
+
+  /// [note] meldet eine neu geöffnete Station.
+  final bool unlocked;
 }
 
 /// Ergebnis einer Runde: Sterne, Münzen, Streak. Gilt für Noten und Akkorde.
@@ -194,6 +206,10 @@ class ResultScreen extends StatelessWidget {
             style: body(17, color: SuonaColors.muted),
           ),
         ],
+        if (adventure?.note != null) ...[
+          SizedBox(height: small ? 10 : 16),
+          _UnlockNote(text: adventure!.note!, unlocked: adventure!.unlocked),
+        ],
         if (!small) ...[const SizedBox(height: 28), buttons],
       ],
     );
@@ -239,6 +255,42 @@ class ResultScreen extends StatelessWidget {
                     child: Column(children: [character, details]),
                   ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Neue Station frei (Mint) oder wie viele Sterne noch fehlen (Belohnungs-Verlauf).
+class _UnlockNote extends StatelessWidget {
+  const _UnlockNote({required this.text, required this.unlocked});
+  final String text;
+  final bool unlocked;
+
+  @override
+  Widget build(BuildContext context) {
+    final small = context.compact;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 520),
+      child: SuonaCard(
+        padding: EdgeInsets.symmetric(horizontal: small ? 12 : 18, vertical: small ? 8 : 12),
+        borderColor: unlocked ? SuonaColors.ok : null,
+        child: Row(
+          children: [
+            GradientIcon(
+              unlocked ? Icons.lock_open_rounded : Icons.star_rounded,
+              colors: unlocked ? SuonaColors.mint : SuonaColors.sun,
+              size: small ? 34 : 42,
+              circle: true,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                text,
+                style: unlocked ? display(small ? 16 : 19) : body(small ? 14 : 16, weight: FontWeight.w600),
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -126,10 +126,7 @@ class ChordTourSpec extends TourSpec {
   String levelName(int level) => ChordTour.levelName(level);
 
   @override
-  String get teacherLockText => tr(
-    'Die neuen Akkorde dieser Etappe lernst du zuerst im Unterricht. Deine Lehrperson schaltet sie frei.',
-    'You learn the new chords of this stop in your lesson first. Your teacher unlocks them.',
-  );
+  bool chordTour() => true;
 
   @override
   List<List<int>> progress(SuonaState s, Profile p) => ChordTour.progressOf(p, s.chordCurriculumOf(p).id);

@@ -44,9 +44,9 @@ class LevelPlan {
 ///
 /// Acht Stationen, jede mit fünf Levels und einem Auftritt. Welche Töne eine
 /// Station bringt, bestimmt der Lehrplan des Profils: Die Schritte werden
-/// gleichmässig auf die Stationen verteilt. Eine Station öffnet sich, wenn der
-/// Auftritt der vorigen geschafft ist und die Lehrperson das Kind im Lehrplan
-/// bis dorthin gesetzt hat (die neuen Töne kommen zuerst im Unterricht).
+/// gleichmässig auf die Stationen verteilt. Eine Station öffnet sich von
+/// selbst, wenn der Auftritt der vorigen geschafft ist und dort genug Sterne
+/// gesammelt sind (je nach Stufe). Dann rückt auch der Lehrplan-Schritt nach.
 class Adventure {
   Adventure._();
 
@@ -103,13 +103,47 @@ class Adventure {
 
   static bool stationDone(Profile p, String cid, int station) => stars(p, cid, station, concertLevel) > 0;
 
+  /// Sterne einer Station (höchstens [maxStarsPerStation]).
+  static int starsIn(Profile p, String cid, int station) => progressOf(p, cid)[station].fold(0, (a, b) => a + b);
+
+  static const maxStarsPerStation = levelsPerStation * 3;
+
   /// Warum eine Station (noch) zu ist; null = offen.
+  ///
+  /// Offen ist sie, wenn der Auftritt der vorigen geschafft ist und dort genug
+  /// Sterne gesammelt sind (`Difficulty.starsToAdvance`). Eine schon begonnene
+  /// Station bleibt immer offen. Die Lehrperson kann vorziehen: Steht das Kind
+  /// im Lehrplan schon beim ersten neuen Schritt der Station, reicht der Auftritt.
   static StationLock? lockOf(Profile p, Curriculum c, int station) {
     if (station == 0) return null;
     if (!stationDone(p, c.id, station - 1)) return StationLock.previous;
+    if (starsIn(p, c.id, station) > 0) return null;
+    if (starsIn(p, c.id, station - 1) >= p.difficulty.starsToAdvance) return null;
     final (from, _) = stepsOf(station, c.steps.length);
-    if (p.step < from) return StationLock.teacher;
-    return null;
+    final (before, _) = stepsOf(station - 1, c.steps.length);
+    if (from > before && p.step >= from) return null;
+    return StationLock.stars;
+  }
+
+  /// Wie viele Sterne in der Station vor [station] noch fehlen (0 = genug).
+  static int missingStars(Profile p, Curriculum c, int station) =>
+      station == 0 ? 0 : max(0, p.difficulty.starsToAdvance - starsIn(p, c.id, station - 1));
+
+  /// Wie viele Stationen der Reihe nach offen sind (mindestens 1).
+  static int openCount(Profile p, Curriculum c) {
+    var n = 1;
+    while (n < stationCount && lockOf(p, c, n) == null) {
+      n++;
+    }
+    return n;
+  }
+
+  /// Nach einem Ergebnis: Für jede offene Station rückt der Lehrplan-Schritt
+  /// nach, damit auch „Noten lesen“ und „Griffbrett“ die neuen Töne üben.
+  static void advance(Profile p, Curriculum c) {
+    final open = openCount(p, c);
+    final (from, _) = stepsOf(open - 1, c.steps.length);
+    if (p.step < from) p.step = from;
   }
 
   static bool levelOpen(Profile p, Curriculum c, int station, int level) {
@@ -200,6 +234,6 @@ enum StationLock {
   /// Zuerst den Auftritt der vorigen Station schaffen.
   previous,
 
-  /// Die Lehrperson schaltet die nächsten Töne frei (Lehrplan-Schritt).
-  teacher,
+  /// In der vorigen Station fehlen noch Sterne.
+  stars,
 }
