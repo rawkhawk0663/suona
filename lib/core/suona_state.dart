@@ -26,6 +26,7 @@ class SuonaSettings {
     this.sound = true,
     this.lowStringOnTop = false,
     this.themeMode = ThemeMode.dark,
+    this.rhythmOffsetMs,
   });
 
   /// Null = wie das System.
@@ -41,6 +42,10 @@ class SuonaSettings {
   /// Dunkel (Standard, wie Volti und Conti), hell oder wie das Gerät.
   ThemeMode themeMode;
 
+  /// Rhythmus: wie verzögert dieses Gerät den Ton ausgibt (Millisekunden,
+  /// beim Einstimmen gemessen). Null = Schätzwert je nach Gerät.
+  double? rhythmOffsetMs;
+
   Map<String, dynamic> toJson() => {
     'language': language?.name,
     'naming': naming.name,
@@ -48,6 +53,7 @@ class SuonaSettings {
     'sound': sound,
     'lowStringOnTop': lowStringOnTop,
     'themeMode': themeMode.name,
+    'rhythmOffsetMs': rhythmOffsetMs,
   };
 
   static SuonaSettings fromJson(Map<String, dynamic> j) => SuonaSettings(
@@ -57,6 +63,7 @@ class SuonaSettings {
     sound: j['sound'] as bool? ?? true,
     lowStringOnTop: j['lowStringOnTop'] as bool? ?? false,
     themeMode: ThemeMode.values.asNameMap()[j['themeMode']] ?? ThemeMode.dark,
+    rhythmOffsetMs: (j['rhythmOffsetMs'] as num?)?.toDouble(),
   );
 }
 

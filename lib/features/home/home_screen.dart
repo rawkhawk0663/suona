@@ -13,6 +13,7 @@ import '../chords/chords_screen.dart';
 import '../shop/shop_screen.dart';
 import 'badges_dialog.dart';
 import '../quiz/quiz_screen.dart';
+import '../rhythm/rhythm_screen.dart';
 import '../adventure/tour.dart';
 
 /// Das Zuhause eines Profils: Figur auf der Bühne und die Spielarten.
@@ -77,11 +78,11 @@ class HomeScreen extends StatelessWidget {
       ),
       MenuTile(
         compact: small,
-        title: tr('Abenteuer', 'Adventure'),
-        subtitle: tr('Bis ins Stadion', 'To the stadium'),
-        icon: Icons.map_rounded,
+        title: tr('Rhythmus', 'Rhythm'),
+        subtitle: tr('Mit der Band im Takt', 'In time with the band'),
+        icon: Icons.graphic_eq_rounded,
         colors: SuonaColors.brand,
-        onTap: () => open(AdventureMapScreen(profileId: profile.id)),
+        onTap: () => open(RhythmScreen(profileId: profile.id)),
       ),
       MenuTile(
         compact: small,

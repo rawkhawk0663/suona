@@ -8,7 +8,7 @@ Der Bauplan (fünf Pakete) liegt als Artifact „Suona Bauplan“ beim Besitzer.
 3. **Abenteuer** (fertig): Weltkarte mit 8 Stationen, je 5 Level + Auftritt, Publikums-Balken, Shop mit Kleidung, Gitarren und Pedalen, freies Aussehen, Abzeichen. Siehe „Abenteuer und Shop“.
 3+. **Akkord-Tour** (fertig, Wunsch des Besitzers): zweites Abenteuer mit Akkorden, von drei Saiten bis sechs. Siehe „Akkorde“.
 4. **Echt spielen** (Teil 1 fertig): mit der Gitarre antworten (Schalter „Gitarre“ beim Üben). Offen: Stimmgerät, Akkorde per Mikrofon. Siehe „Echt spielen“.
-5. **Rhythmus, Tabs & Band**.
+5. **Rhythmus, Tabs & Band** (Rhythmus fertig, Kachel „Rhythmus“ auf der Startseite). Offen: Tabs, eigene Band. Siehe „Rhythmus“.
 
 ## Kinderschutz und Datenschutz (nie brechen)
 - **Keine Daten verlassen das Gerät.** Kein Konto, kein Server, keine Analyse, keine Absturzberichte nach aussen, keine Werbung, keine Käufe, keine Links nach aussen, kein Chat.
@@ -69,6 +69,15 @@ Der Bauplan (fünf Pakete) liegt als Artifact „Suona Bauplan“ beim Besitzer.
 - Nur bei **Noten lesen** (`nameFromStaff`) und **Wo liegt die Note?** (`fretFromStaff`, Antippen geht weiter). Nicht bei „Welcher Ton ist das?“ (man müsste nur den Punkt nachspielen) und „Note setzen“.
 - **Schiedsrichter** `core/audio/note_judge.dart` (`NoteJudge`): richtig nach 3 klaren gleichen Werten (≈0,15 s), falsch nach 4 (≈0,2 s), 8 Werte Schonzeit nach jeder Frage, der Ton der letzten Frage zählt erst nach einer Pause wieder (nachklingende Saite, Ton der App), nur Töne im Gitarrenbereich und höchstens 40 Cent daneben. Die Oktave zählt; die Rückmeldung sagt „eine Oktave zu hoch/tief“ oder welcher Ton gespielt wurde. Getestet auch mit erzeugten gezupften Saiten.
 
+## Rhythmus (Paket 5, Teil 1)
+- **Kachel „Rhythmus“** auf der Startseite (ersetzt die Kachel „Abenteuer“; das Abenteuer bleibt über die grosse Karte „Weiter im Abenteuer“ erreichbar). Einstellungen `features/rhythm/rhythm_screen.dart`: Spielart (`RhythmMode.read` Noten laufen zur Linie, `echo` Nachklatschen: Band spielt einen Takt vor, Kind tippt ihn nach), Stufe, Musik (`Groove` Rock/Pop/Reggae, erfunden), Tempo 56–140 (ohne Wahl nach `Difficulty`: 70/80/90/100, `defaultRhythmTempo`), Hilfe-Klick (Holzklötzchen auf jeder Note). Gemerkt pro Profil in `Profile.rhythm` (`RhythmProgress`, JSON `rhythm`: Wahl und beste Sterne pro Stufe).
+- **Stufen** (`RhythmLevel.all`, `core/rhythm/rhythm.dart`): Viertel, Halbe, Achtel, Punktiert, Sechzehntel (mit Synkopen), Triolen (Wunsch des Besitzers; `RhythmCell.triplets`, `RhythmGlyph.tripletEighth`, Balken mit kursiver „3“). Neue Stufen immer hinten anhängen (Sterne werden nach Index gespeichert, `RhythmProgress._fill` ergänzt). Takte würfelt `generateBar` aus Bausteinen (`RhythmCell`, Gewichte pro Stufe), mindestens zwei Noten, höchstens zwei Pausen. Runde: 8 Takte bzw. 6 × Vorspielen/Nachtippen (`RhythmRound.plan`), vorher 4 Klicks zum Einzählen.
+- **Band** (`core/rhythm/band.dart`, `renderBand`): eine einzige Tonspur (Schlagzeug, Bass, Gitarre C–G–Am–F, Einzähl-Klicks, Hilfe-Klicks), im Hintergrund gerechnet (`Isolate.run` in einer *statischen* Methode, sonst geht der ganze Bildschirm mit und es scheitert), einmal abgespielt. `RhythmPlayer` (`core/rhythm/rhythm_player.dart`): Uhr = Stoppuhr, sanft an `SoLoud.getPosition` angeglichen. Ohne Ton läuft nur die Uhr (`silent`).
+- **Bewerten** (`RhythmRound.tap`/`sweep`): Fenster perfekt/gut/knapp 45/90/140 ms, mal Stufe (Mini 1.3, Junior 1.15, Teen 1.0, Profi 0.9, `HitWindows`). Tipper ohne Note = „Zu viel“ (Combo weg), ausser beim Einzählen und beim Vorspielen. Münzen: 1 pro Treffer mal Combo (nicht 5, eine Runde hat 20–60 Noten), dazu Sterne-Bonus; Sterne nach Genauigkeit 90/70/40 %. Ein Übungstag zählt nach einer Runde.
+- **Spielbildschirm** `rhythm_game_screen.dart`: Notenband `RhythmLanePainter` (`rhythm_lane.dart`, Bravura, eine Linie, Ziellinie links, Taktstrich knapp vor der ersten Note, beim Nachtippen erscheinen die Noten erst nach dem Tippen; grün/gelb/rot), grosse Tippfläche (reagiert beim Herunterdrücken, `Listener.onPointerDown`, nicht erst beim Loslassen), Leertaste/Enter/F/J, Esc beendet. Handy quer: Band links, Tippfläche rechts. Ergebnis über `ResultScreen(summary:, extra: RhythmSummary)`: Treffer nach Art, „eher zu früh/spät“ und bei gleichmässiger Abweichung „Gerät anpassen“ (`suggestedShift`).
+- **Verzögerung des Geräts** (`RhythmOffset`, `rhythm_offset.dart`): Ton + Berührung, abgezogen beim Bewerten (das Bild läuft 30 ms früher, `_visualLead`). Gespeichert nur auf dem Gerät (`SuonaSettings.rhythmOffsetMs`, null = Schätzung: Android 90, iOS 60, Computer 40 ms). **Einstimmen** (`rhythm_calibration.dart`, Wunsch des Besitzers: genauer als im Prototyp): 4 + 16 Klicks bei 100 Schlägen/min, nur Zuhören (kein eigener Tipp-Klang, der käme selbst verzögert), Median ohne Ausreisser (`Calibration.measure`), Punkte-Grafik früher/später, „gleichmässig“ ab Streuung ≤ 35 ms, −5/+5 ms von Hand, zurück zur Schätzung. Immer vor dem Klick (unter −40 ms) = nochmals tippen.
+- Lehrerbereich: Zeile „Rhythmus“ mit Sternen pro Stufe (`_RhythmLine`). Datenschutz: in `privacy.dart` beschrieben.
+
 ## Lieder aus Scrivi (Wunsch des Besitzers: Scrivi als Werkzeug für Lehrpersonen)
 - Scrivi (Notenschreibprogramm der Familie) legt mit „An Suona senden“ ein Lied in `<Dokumente>/Suona-Eingang/<id>.json` (Format `scrivi-suona` v1: `id`, `title`, `chords` = Akkordname pro Takt oder null, `notes` = Melodie als Ton-Schlüssel wie `E4`, `F#4`). Ordner- und Dateinamen nie übersetzen.
 - Suona übernimmt **nur auf Knopfdruck** im Lehrerbereich (Lehrpläne → „Lieder aus Scrivi“ → „Aus Scrivi übernehmen“, nur am Computer; `SuonaState.importScriviSongs`, die Datei im Eingang wird danach gelöscht). Gespeichert in `Lieder/<id>.json` (`TeacherSong`, Format `suona-lied` v1, `core/music/teacher_song.dart`).
@@ -89,7 +98,7 @@ Der Bauplan (fünf Pakete) liegt als Artifact „Suona Bauplan“ beim Besitzer.
 
 ## Daten
 Alles im Datenordner der App (`getApplicationSupportDirectory`, unter Windows `%APPDATA%\Suona\Suona`):
-- `Spielstaende/<id>.json` (Format `suona-profil` v1, mit `difficulty`, `look` (auch `neck`, `amp`), `owned`, `adventure`, `chordCurriculum`, `chordStep`, `chordAdventure`)
+- `Spielstaende/<id>.json` (Format `suona-profil` v1, mit `difficulty`, `look` (auch `neck`, `amp`), `owned`, `adventure`, `chordCurriculum`, `chordStep`, `chordAdventure`, `rhythm`)
 - `Lehrplaene/<id>.json` (Format `suona-lehrplan` v1), `Akkordplaene/<id>.json` (Format `suona-akkordplan` v1)
 - `einstellungen.json`, `arcade_vorlagen.json`, `fehler.log`, `update.log`
 Geschrieben wird immer über eine Zwischendatei (`json_files.dart`).
@@ -101,12 +110,13 @@ lib/
   core/
     music/     Pitch, Notennamen, Gitarre, Lehrpläne
     game/      Lernkartei, Münzen/Combo/Sterne, Tages-Streak, Fragen, Arcade, Abenteuer, Shop, Abzeichen
+    rhythm/    Rhythmus: Takte, Runde und Bewertung, Band (Tonspur), Player, Profil-Stand
     character/ Aussehen (CharacterLook, Farbpaletten), Figuren zusammensetzen (CharacterArt)
     profiles/  Profil, JSON-Dateien
     audio/     Klänge, Tonerkennung, Mikrofon
     suona_state.dart  Zustand der App (SuonaScope)
   features/    start (Wer spielt?), home (mit Abzeichen), quiz (Üben, Arcade, Abenteuer-Level, Ergebnis), arcade (Einstellungen),
-               adventure (Weltkarte, Station, Tour), chords (Akkord-Seite, Akkord-Quiz, Akkord-Tour), shop (Shop und Aussehen),
+               adventure (Weltkarte, Station, Tour), chords (Akkord-Seite, Akkord-Quiz, Akkord-Tour), rhythm (Einstellungen, Spiel, Notenband, Einstimmen), shop (Shop und Aussehen),
                teacher (Lehrerbereich)
   widgets/     visuals (Karten, Verlaufs-Knöpfe, Kacheln, Figuren, Münzen), game_parts (Antwortknöpfe, Rückmeldung, Zeit, Publikum, Notenblatt), Notensystem, Griffbrett, Griffbild für Akkorde
 assets/characters/  Luna und Fuzz als SVG (ganz und nur Gesicht), erzeugt mit tool/make_characters.py.
@@ -121,7 +131,7 @@ tool/make_icon.py   erzeugt das App-Symbol wie Volti/Conti (Verlauf + weisse Mar
 - **Schriften:** Sora (Überschriften, Antwortknöpfe, Zahlen, nur 600/700) und IBM Plex Sans (`Plex`, Text), feste Schnitte aus Volti, OFL-Texte unter Lizenzen. `display()` und `body()` in `theme.dart`.
 - **Bausteine:** `widgets/visuals.dart` (`SuonaCard`, `MenuTile`, `GradientButton`, `GradientIcon`, `RoundIconButton`, `InfoPill`, `ChoiceCard`, `ScreenHeader`, `GradientBar`, `SuonaLogo`, `characterGlow` = weiches Leuchten hinter der Figur) und `widgets/game_parts.dart` (`AnswerButton`: richtig im Mint-Verlauf, falsch rot, Lösung mit Mint-Rand; `FeedbackBadge`, `ProgressDots`, `TimeBar`, `CrowdBar`, `ComboBadge`, `PaperCard`, `BoardCard`). Karten 20–24 Punkte rund mit feinem Rand, keine Schatten ausser dem Leuchten farbiger Knöpfe.
 - Das **Notenblatt** bleibt in beiden Modi weiss (`SuonaColors.paper`, Noten `paperInk`, richtig `paperOk`, falsch `paperWrong`). Griffbrett und Griffbild bleiben Holz.
-- **Startseite** wie im Mockup: links die Figur mit Leuchten, rechts „Weiter im Abenteuer“ (`nextStop` in `tour.dart`), sechs Kacheln, „Heute“ mit den Übungstagen der Woche.
+- **Startseite** wie im Mockup: links die Figur mit Leuchten, rechts „Weiter im Abenteuer“ (`nextStop` in `tour.dart`, antippen öffnet die Karte), sechs Kacheln (Noten lesen, Griffbrett, Akkorde, Arcade, Rhythmus, Shop), „Heute“ mit den Übungstagen der Woche.
 - **Handy** (Wunsch des Besitzers): Auf Android/iOS mit kürzerer Seite unter 600 Punkten ist Suona immer quer und ohne Systemleisten (`_prepareShortScreens` in `main.dart`), weil das Griffbrett hochkant zu schmale Bünde hätte. Tablets und Computer bleiben frei. Wenig Höhe (`context.compact`, Höhe unter 520, `ScreenFit` in `visuals.dart`) ordnet alles nebeneinander an: Startbildschirm Titel links/Profile rechts, Startseite Figur links/Rest scrollbar mit kleinen Kacheln (Symbol links), Übungen: „Noten lesen“ Notenblatt links, Notenknöpfe (4 + 3) rechts; „Welcher Ton ist das?“ Griffbrett über die ganze Breite und alle Knöpfe in einer Reihe darunter (♯ ♭ vorne, `_letterPad(oneRow: true)`, Wunsch des Besitzers: sonst zu eng); „Wo liegt die Note?“ schmales Notenblatt links, Griffbrett mit der Rückmeldung rechts (`_sideBySide` in `quiz_screen.dart`, ebenso im Akkord-Quiz), Ergebnis mit Knöpfen unter der Figur, Arcade mit „Los!“ oben rechts, Rechenaufgabe mit Zahlen rechts. `GradientButton`, `RoundIconButton`, `InfoPill`, `MenuTile`, `ScreenHeader` und die Spiel-Bausteine werden dabei von selbst kleiner. Geprüft bei 800 × 370 und 740 × 340.
 - **App-Symbol** wie Volti und Conti: Quadrat mit runden Ecken im Verlauf, weisse Marke: Plektrum in der klassischen Form mit runden Schultern und bauchigen Seiten (Wunsch des Besitzers, nach einem Bild von ihm), zwei Achtelnoten ausgeschnitten (`tool/make_icon.py`). Bei Änderungen auch `bilder/suona_icon.png` ersetzen.
 

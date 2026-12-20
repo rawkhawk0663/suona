@@ -18,6 +18,9 @@ class Sounds {
 
   static const _rate = 44100;
 
+  /// Ton bereit (für eigene Klänge, z. B. die Band im Rhythmus).
+  Future<bool> ready() => _ready();
+
   Future<bool> _ready() async {
     if (_initFailed) return false;
     try {

@@ -44,6 +44,8 @@ class ResultScreen extends StatelessWidget {
     required this.newRecord,
     required this.streakEvent,
     this.adventure,
+    this.summary,
+    this.extra,
   });
 
   final String profileId;
@@ -67,6 +69,12 @@ class ResultScreen extends StatelessWidget {
   final bool newRecord;
   final StreakEvent? streakEvent;
   final AdventureOutcome? adventure;
+
+  /// Statt „7 von 10 richtig“ (z. B. beim Rhythmus „92 % genau“).
+  final String? summary;
+
+  /// Zusätzliche Karte unter den Münzen (z. B. Treffer beim Rhythmus).
+  final Widget? extra;
 
   bool get _arcade => arcade;
 
@@ -163,7 +171,7 @@ class ResultScreen extends StatelessWidget {
           ),
         const SizedBox(height: 8),
         Text(
-          tr('$correct von $total richtig', '$correct of $total right'),
+          summary ?? tr('$correct von $total richtig', '$correct of $total right'),
           style: display(24, color: SuonaColors.muted, weight: FontWeight.w600),
         ),
         const SizedBox(height: 12),
@@ -182,6 +190,7 @@ class ResultScreen extends StatelessWidget {
             ],
           ),
         ),
+        if (extra != null) ...[SizedBox(height: small ? 10 : 14), extra!],
         if (_streakText != null && profile != null) ...[
           const SizedBox(height: 14),
           Row(

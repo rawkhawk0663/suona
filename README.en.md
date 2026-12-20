@@ -49,6 +49,10 @@ You don't need administrator rights to install it. Uninstall it like any other a
 - **Adventure:** a world map from the bedroom to the stadium with eight stations. Each station brings the next notes from the curriculum and has five levels and a concert. The time per note gets shorter from station to station, and a crowd meter shows how well it's going. How much time there is and how patient the crowd is depends on the level (Mini, Junior, Teen, Pro). A new station opens by itself once the concert of the previous one is played and enough stars are collected there (Mini 9, Junior 10, Teen 12, Pro 13 out of 18). Suona always shows how many stars are still missing. The curriculum moves on too, so practice brings in the new notes. The chord tour works the same way.
 - **Chords:** recognise shapes on the fretboard, build them yourself (tap the dots) and read them as stacked notes on the staff. First on three strings only (G, B, E), later with four, five and all six strings. Every chord sounds as soon as it’s right. Plus a chord arcade.
 - **Chord tour:** a second adventure by tour bus from the campfire to the grand finale, eight stops with five levels each. At the concert the child plays along with a song, building the right shape bar by bar.
+- **Rhythm:** a small band plays rock, pop or reggae, and the notes run along a line towards the target. Right then the child taps the big pad (or presses the space bar). Suona says “Perfect”, “Good” or “Close” for every tap and whether it was early or late. In **Echo** the band plays a bar first and the child taps it back. Six levels: crotchets, minims, quavers, dotted notes, semiquavers and triplets. The tempo is adjustable, and a soft helper click can play the notes along. With **Tune in** Suona measures once per device how long sound and touch take, so music and taps line up exactly.
+
+<p align="center"><img src="bilder/rhythmus.png" width="760" alt="Rhythm: notes run to the line, below the big pad to tap"></p>
+
 - **Shop and looks:** coins buy around 70 items: hats and helmets, glasses, necklaces, vests, electric and acoustic guitars, and amps that stand next to the character when it plays electric. Everything can be tried on before buying. Skin, hair, eyes and shirt colours are free to choose.
 - **Sets to collect:** Street, Beach, Flower power, Country, Jazz gala, Heavy metal, Outer space, Pirate, Winter, Magic, Disco and Rock star. Collect every part of a set to earn a badge.
 - **Pedals:** the shield pedal blocks one wrong note, the capo stops the clock and the tuner removes two wrong answers, each once per adventure level.
@@ -69,11 +73,11 @@ You don't need administrator rights to install it. Uninstall it like any other a
 
 ### Coming soon
 - A **tuner** in the app and **playing chords on the guitar** (Suona hears whether the whole chord is right).
-- **Rhythm, tabs and a band of your own.**
+- **Tabs and a band of your own.**
 
 ## Child safety and privacy
 
-- For each profile, Suona only stores the nickname, the character and its looks, the level (not the age), coins, items bought in the game, adventure and chord tour stars, practice days and progress. There is no real name, no age, no photos and no account.
+- For each profile, Suona only stores the nickname, the character and its looks, the level (not the age), coins, items bought in the game, adventure, chord tour and rhythm stars, practice days and progress. There is no real name, no age, no photos and no account.
 - Everything stays on the device. Suona sends nothing anywhere and uses no analytics or advertising services.
 - Suona only needs the internet for "Check for updates", and only when that button is pressed in the teacher area.
 - The microphone is only on when the “Guitar” switch is on while practising (a red microphone lights up) and in the mic test. The sound is analysed and discarded straight away, never recorded or stored.
@@ -93,6 +97,7 @@ You don't need administrator rights to install it. Uninstall it like any other a
 | Wear a whole set | Shop → *Sets* → *Wear my parts* |
 | Build a chord shape | Tap the dots, tap again to remove; on the left “x” = don’t play the string; then *Done* |
 | Unlock chords for a child | Teacher area → *Profiles* → Chords → *Currently at* |
+| Tune in for rhythm | Rhythm → *Tune in*, then tap once on every click (once per device) |
 | Sharps and flats | Pick ♯ or ♭ first, then the note |
 | Play with a keyboard | Keys c d e f g a h, `#` for ♯, `-` for ♭ |
 | Your own arcade preset | Arcade → *Save as preset (teacher)* |

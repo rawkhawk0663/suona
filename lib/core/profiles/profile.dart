@@ -6,6 +6,7 @@ import '../game/note_stats.dart';
 import '../game/rewards.dart';
 import '../music/chords.dart';
 import '../music/curriculum.dart';
+import '../rhythm/rhythm_progress.dart';
 
 /// Ein Spielprofil. Bewusst ohne echten Namen, Alter oder Foto:
 /// nur Spitzname und Figur (Kinderschutz).
@@ -20,6 +21,7 @@ class Profile {
     this.chordCurriculumId = BuiltInChordCurricula.tourId,
     this.chordStep = 0,
     this.playWithGuitar = false,
+    RhythmProgress? rhythm,
     this.coins = 0,
     DailyStreak? streak,
     NoteStats? stats,
@@ -36,6 +38,7 @@ class Profile {
        owned = owned ?? {},
        adventure = adventure ?? {},
        chordAdventure = chordAdventure ?? {},
+       rhythm = rhythm ?? RhythmProgress(),
        streak = streak ?? DailyStreak(),
        stats = stats ?? NoteStats(),
        arcadeBests = (arcadeBests == null || arcadeBests.isEmpty)
@@ -60,6 +63,9 @@ class Profile {
 
   /// Antworten mit der Gitarre über das Mikrofon (Schalter „Gitarre“ beim Üben).
   bool playWithGuitar;
+
+  /// Rhythmus: letzte Wahl und beste Sterne pro Stufe.
+  final RhythmProgress rhythm;
 
   int coins;
   final DailyStreak streak;
@@ -116,6 +122,7 @@ class Profile {
     'owned': owned.toList()..sort(),
     'adventure': adventure,
     'chordAdventure': chordAdventure,
+    'rhythm': rhythm.toJson(),
     'created': created.toIso8601String(),
   };
 
@@ -147,6 +154,7 @@ class Profile {
         : null,
     owned: {for (final x in (j['owned'] as List<dynamic>? ?? const [])) x.toString()},
     chordAdventure: _stars(j['chordAdventure']),
+    rhythm: RhythmProgress.fromJson(j['rhythm']),
     adventure: {
       for (final e in ((j['adventure'] as Map<String, dynamic>?) ?? const {}).entries)
         e.key: [

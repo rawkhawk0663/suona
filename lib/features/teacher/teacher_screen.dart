@@ -20,6 +20,7 @@ import '../../core/music/curriculum.dart';
 import '../../core/music/note_names.dart';
 import '../../core/music/teacher_song.dart';
 import '../../core/profiles/profile.dart';
+import '../../core/rhythm/rhythm.dart';
 import '../../core/suona_state.dart';
 import '../../widgets/visuals.dart';
 import 'chord_curriculum_editor.dart';
@@ -292,6 +293,8 @@ class _ProfileCard extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             _AdventureLine(profile: profile, curriculum: curriculum),
+            const SizedBox(height: 8),
+            _RhythmLine(profile: profile),
             const SizedBox(height: 12),
             Text(tr('Lernstand Noten lesen', 'Progress: reading notes'), style: theme.textTheme.titleMedium),
             const SizedBox(height: 6),
@@ -1146,6 +1149,36 @@ class _ChordSection extends StatelessWidget {
         row(tr('Erkennen', 'Recognise'), ChordTask.name.statsPrefix),
         const SizedBox(height: 8),
         row(tr('Griff bauen', 'Build shape'), ChordTask.build.statsPrefix),
+      ],
+    );
+  }
+}
+
+/// Rhythmus: Sterne pro Stufe.
+class _RhythmLine extends StatelessWidget {
+  const _RhythmLine({required this.profile});
+  final Profile profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = profile.rhythm;
+    final parts = [
+      for (var i = 0; i < RhythmLevel.all.length; i++) '${RhythmLevel.all[i].name} ${'★' * r.stars[i]}${'☆' * (3 - r.stars[i])}',
+    ];
+    final any = r.stars.any((s) => s > 0);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.graphic_eq_rounded, color: SuonaColors.muted),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            any
+                ? '${tr('Rhythmus', 'Rhythm')}: ${parts.join(' · ')}'
+                : tr('Rhythmus: noch nicht gespielt.', 'Rhythm: not played yet.'),
+            style: TextStyle(color: SuonaColors.muted),
+          ),
+        ),
       ],
     );
   }

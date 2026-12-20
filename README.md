@@ -49,6 +49,10 @@ Für die Installation brauchst du keine Administrator-Rechte. Deinstallieren geh
 - **Abenteuer:** eine Weltkarte vom Kinderzimmer bis ins Stadion mit acht Stationen. Jede Station bringt die nächsten Töne aus dem Lehrplan und hat fünf Level und einen Auftritt. Mit jeder Station wird die Zeit pro Ton knapper, und ein Publikums-Balken zeigt, wie gut es läuft. Wie viel Zeit es gibt und wie geduldig das Publikum ist, hängt von der Stufe ab (Mini, Junior, Teen, Profi). Eine neue Station öffnet sich von selbst, sobald der Auftritt der vorigen geschafft ist und dort genug Sterne gesammelt sind (Mini 9, Junior 10, Teen 12, Profi 13 von 18). Suona zeigt jederzeit, wie viele Sterne noch fehlen. Dabei rückt auch der Lehrplan weiter, und beim Üben kommen die neuen Töne dazu. Die Akkord-Tour funktioniert gleich.
 - **Akkorde:** Griffe auf dem Griffbrett erkennen, selbst bauen (Punkte antippen) und als Notenstapel im Notensystem lesen. Am Anfang nur auf drei Saiten (g, h, e), später mit vier, fünf und allen sechs Saiten. Jeder Akkord klingt, sobald er stimmt. Dazu ein Akkord-Arcade.
 - **Akkord-Tour:** ein zweites Abenteuer mit dem Tourbus vom Lagerfeuer bis zum grossen Finale, acht Etappen mit fünf Leveln. Beim Auftritt begleitet das Kind ein Lied: Takt für Takt den richtigen Griff bauen.
+- **Rhythmus:** Eine kleine Band spielt Rock, Pop oder Reggae, und die Noten laufen auf einer Linie zum Ziel. Genau dann tippt das Kind auf die grosse Fläche (oder drückt die Leertaste). Suona sagt bei jedem Tipp „Perfekt“, „Gut“ oder „Knapp“ und ob er zu früh oder zu spät war. Beim **Nachklatschen** spielt die Band einen Takt vor, und das Kind tippt ihn nach. Sechs Stufen: Viertel, Halbe, Achtel, Punktiert, Sechzehntel und Triolen. Das Tempo ist einstellbar, und ein leiser Hilfe-Klick spielt auf Wunsch die Noten mit. Mit **Einstimmen** misst Suona einmal pro Gerät, wie lange Ton und Berührung brauchen, damit Musik und Tippen genau zusammenpassen.
+
+<p align="center"><img src="bilder/rhythmus.png" width="760" alt="Rhythmus: die Noten laufen zur Linie, unten die grosse Fläche zum Tippen"></p>
+
 - **Shop und Aussehen:** Mit den Münzen gibt es rund 70 Teile: Hüte und Helme, Brillen, Halsschmuck, Westen, E-Gitarren und akustische Gitarren und Amps, die neben der Figur stehen, wenn sie E-Gitarre spielt. Alles lässt sich vor dem Kauf anprobieren. Haut, Haare, Augen und Shirt sind gratis frei wählbar.
 - **Sets zum Sammeln:** Strasse, Strand, Flower-Power, Country, Jazz-Gala, Heavy Metal, Weltall, Pirat, Winter, Magie, Disco und Rockstar. Wer alle Teile eines Sets hat, bekommt ein Abzeichen.
 - **Pedale:** Das Schild-Pedal wehrt einen falschen Ton ab, der Kapodaster hält die Zeit an, und das Stimmgerät streicht zwei falsche Antworten weg, je einmal pro Abenteuer-Level.
@@ -69,11 +73,11 @@ Für die Installation brauchst du keine Administrator-Rechte. Deinstallieren geh
 
 ### Kommt bald
 - **Stimmgerät** in der App und **Akkorde mit der Gitarre spielen** (Suona hört, ob der ganze Akkord stimmt).
-- **Rhythmus, Tabs und eine eigene Band.**
+- **Tabs und eine eigene Band.**
 
 ## Kinderschutz und Datenschutz
 
-- Suona speichert pro Profil nur den Spitznamen, die Figur und ihr Aussehen, die Stufe (nicht das Alter), die Münzen, im Spiel gekaufte Teile, die Sterne im Abenteuer und in der Akkord-Tour, die Übungstage und den Lernstand. Es gibt keinen echten Namen, kein Alter, keine Fotos und kein Konto.
+- Suona speichert pro Profil nur den Spitznamen, die Figur und ihr Aussehen, die Stufe (nicht das Alter), die Münzen, im Spiel gekaufte Teile, die Sterne im Abenteuer, in der Akkord-Tour und beim Rhythmus, die Übungstage und den Lernstand. Es gibt keinen echten Namen, kein Alter, keine Fotos und kein Konto.
 - Alles bleibt auf dem Gerät. Suona schickt nichts weg und nutzt keine Analyse- oder Werbedienste.
 - Internet braucht Suona nur für „Nach Updates suchen“, und auch das nur auf Knopfdruck im Lehrerbereich.
 - Das Mikrofon ist nur an, wenn beim Üben der Schalter „Gitarre“ eingeschaltet ist (dann leuchtet ein rotes Mikrofon), und im Mikrofon-Test. Der Ton wird ausgewertet und sofort verworfen, nie aufgenommen oder gespeichert.
@@ -93,6 +97,7 @@ Für die Installation brauchst du keine Administrator-Rechte. Deinstallieren geh
 | Ganzes Set anziehen | Shop → *Sets* → *Meine Teile anziehen* |
 | Akkord-Griff bauen | Punkte antippen, nochmals antippen nimmt sie weg; links „x“ = Saite nicht spielen; dann *Fertig* |
 | Akkorde eines Kindes freischalten | Lehrerbereich → *Profile* → Akkorde → *Ist bei* |
+| Rhythmus einstimmen | Rhythmus → *Einstimmen*, dann bei jedem Klick einmal tippen (einmal pro Gerät) |
 | Vorzeichen antippen | Zuerst ♯ oder ♭ wählen, dann den Ton |
 | Mit Tastatur spielen | Tasten c d e f g a h, `#` für ♯, `-` für ♭ |
 | Eigene Arcade-Vorlage | Arcade → *Als Vorlage speichern (Lehrperson)* |

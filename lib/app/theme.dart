@@ -130,6 +130,8 @@ class SuonaColors {
   static const paperOk = Color(0xFF1F9D6B);
   static const paperWrong = Color(0xFFE0405A);
   static const paperHint = Color(0xFF3F6FF0);
+  static const paperBrand = Color(0xFF7A3CF0);
+  static const paperPink = Color(0xFFC2307A);
 }
 
 /// Verlauf schräg von oben links nach unten rechts.
