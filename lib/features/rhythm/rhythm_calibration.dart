@@ -131,7 +131,10 @@ class _RhythmCalibrationScreenState extends State<RhythmCalibrationScreen> with 
       Navigator.of(context).pop();
       return KeyEventResult.handled;
     }
-    if (k == LogicalKeyboardKey.space || k == LogicalKeyboardKey.enter || k == LogicalKeyboardKey.keyF || k == LogicalKeyboardKey.keyJ) {
+    if (k == LogicalKeyboardKey.space ||
+        k == LogicalKeyboardKey.enter ||
+        k == LogicalKeyboardKey.keyF ||
+        k == LogicalKeyboardKey.keyJ) {
       if (_phase == _Phase.running) {
         _tap();
       } else if (_phase != _Phase.running && k == LogicalKeyboardKey.enter) {
@@ -247,8 +250,10 @@ class _RhythmCalibrationScreenState extends State<RhythmCalibrationScreen> with 
           ),
           SizedBox(height: small ? 4 : 6),
           Text(
-            tr('Am besten mit dem Ton, den du sonst auch benutzt (Lautsprecher oder Kopfhörer).',
-                'Best with the sound you normally use (speakers or headphones).'),
+            tr(
+              'Am besten mit dem Ton, den du sonst auch benutzt (Lautsprecher oder Kopfhörer).',
+              'Best with the sound you normally use (speakers or headphones).',
+            ),
             style: body(small ? 13 : 15, color: SuonaColors.muted),
           ),
         ],
@@ -263,7 +268,10 @@ class _RhythmCalibrationScreenState extends State<RhythmCalibrationScreen> with 
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(tr('Verzögerung jetzt', 'Current delay'), style: body(small ? 13 : 15, color: SuonaColors.muted, weight: FontWeight.w600)),
+                Text(
+                  tr('Verzögerung jetzt', 'Current delay'),
+                  style: body(small ? 13 : 15, color: SuonaColors.muted, weight: FontWeight.w600),
+                ),
                 Text('$ms ms', style: display(small ? 24 : 30)),
                 Text(
                   measured ? tr('eingestimmt', 'tuned in') : tr('geschätzt', 'estimated'),
@@ -272,10 +280,7 @@ class _RhythmCalibrationScreenState extends State<RhythmCalibrationScreen> with 
               ],
             ),
           ),
-          _FineTune(
-            onMinus: () => _save(ms - 5),
-            onPlus: () => _save(ms + 5),
-          ),
+          _FineTune(onMinus: () => _save(ms - 5), onPlus: () => _save(ms + 5)),
           if (measured)
             IconButton(
               tooltip: tr('Wieder schätzen', 'Use estimate'),
@@ -359,7 +364,6 @@ class _RhythmCalibrationScreenState extends State<RhythmCalibrationScreen> with 
           decoration: BoxDecoration(
             gradient: gradientOf(SuonaColors.sky),
             borderRadius: BorderRadius.circular(small ? 22 : 30),
-            boxShadow: glowOf(SuonaColors.sky, strength: _pressed ? .7 : .35, blur: _pressed ? 40 : 26),
           ),
           alignment: Alignment.center,
           child: Column(
@@ -377,7 +381,10 @@ class _RhythmCalibrationScreenState extends State<RhythmCalibrationScreen> with 
       return Row(
         children: [
           Expanded(
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [label, const SizedBox(height: 14), dots]),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [label, const SizedBox(height: 14), dots],
+            ),
           ),
           const SizedBox(width: 12),
           SizedBox(width: 220, child: pad),
@@ -409,10 +416,17 @@ class _RhythmCalibrationScreenState extends State<RhythmCalibrationScreen> with 
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(tr('Gemessen', 'Measured'), style: body(small ? 14 : 16, color: SuonaColors.muted, weight: FontWeight.w600)),
+          Text(
+            tr('Gemessen', 'Measured'),
+            style: body(small ? 14 : 16, color: SuonaColors.muted, weight: FontWeight.w600),
+          ),
           Text('$ms ms', style: display(small ? 34 : 46)),
           SizedBox(height: small ? 8 : 12),
-          SizedBox(width: double.infinity, height: small ? 46 : 60, child: _Scatter(taps: taps, center: c.offset)),
+          SizedBox(
+            width: double.infinity,
+            height: small ? 46 : 60,
+            child: _Scatter(taps: taps, center: c.offset),
+          ),
           SizedBox(height: small ? 8 : 12),
           Row(
             mainAxisSize: MainAxisSize.min,
@@ -426,7 +440,10 @@ class _RhythmCalibrationScreenState extends State<RhythmCalibrationScreen> with 
               Flexible(
                 child: Text(
                   c.steady
-                      ? tr('Sehr gleichmässig getippt. Der Wert ist zuverlässig.', 'Very even tapping. The value is reliable.')
+                      ? tr(
+                          'Sehr gleichmässig getippt. Der Wert ist zuverlässig.',
+                          'Very even tapping. The value is reliable.',
+                        )
                       : tr(
                           'Etwas ungleichmässig. Nochmal tippen gibt einen genaueren Wert.',
                           'A bit uneven. Tapping again gives a more exact value.',
@@ -570,7 +587,13 @@ class _ScatterPainter extends CustomPainter {
     double xOf(double d) => w / 2 + ((d - center) / _span).clamp(-1.0, 1.0) * (w / 2 - 8);
     for (final ms in [-.1, -.05, .05, .1]) {
       final x = xOf(center + ms);
-      canvas.drawLine(Offset(x, y - 7), Offset(x, y + 7), Paint()..color = line..strokeWidth = 1.5);
+      canvas.drawLine(
+        Offset(x, y - 7),
+        Offset(x, y + 7),
+        Paint()
+          ..color = line
+          ..strokeWidth = 1.5,
+      );
     }
     final p = Paint()..color = dot.withValues(alpha: .75);
     final rnd = Random(3);
@@ -578,12 +601,18 @@ class _ScatterPainter extends CustomPainter {
       canvas.drawCircle(Offset(xOf(d), y + (rnd.nextDouble() - .5) * 8), 5.5, p);
     }
     canvas.drawRRect(
-      RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(w / 2, y), width: 4, height: 26), const Radius.circular(2)),
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(w / 2, y), width: 4, height: 26),
+        const Radius.circular(2),
+      ),
       Paint()..color = mid,
     );
     void label(String s, bool left) {
       final tp = TextPainter(
-        text: TextSpan(text: s, style: body(12.5, color: muted, weight: FontWeight.w600)),
+        text: TextSpan(
+          text: s,
+          style: body(12.5, color: muted, weight: FontWeight.w600),
+        ),
         textDirection: TextDirection.ltr,
       )..layout();
       tp.paint(canvas, Offset(left ? 0 : w - tp.width, h - tp.height));

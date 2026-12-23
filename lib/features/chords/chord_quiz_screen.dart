@@ -439,7 +439,13 @@ class _ChordQuizScreenState extends State<ChordQuizScreen> with SingleTickerProv
       case ChordTask.name:
         return Column(
           children: [
-            Expanded(child: _withFeedback(Center(child: SizedBox(height: boardHeight, child: _boardCard())))),
+            Expanded(
+              child: _withFeedback(
+                Center(
+                  child: SizedBox(height: boardHeight, child: _boardCard()),
+                ),
+              ),
+            ),
             const SizedBox(height: 14),
             _namePad(),
           ],
@@ -457,7 +463,13 @@ class _ChordQuizScreenState extends State<ChordQuizScreen> with SingleTickerProv
           children: [
             _buildPrompt(),
             const SizedBox(height: 10),
-            Expanded(child: _withFeedback(Center(child: SizedBox(height: boardHeight, child: _boardCard())))),
+            Expanded(
+              child: _withFeedback(
+                Center(
+                  child: SizedBox(height: boardHeight, child: _boardCard()),
+                ),
+              ),
+            ),
             const SizedBox(height: 12),
             _buildControls(),
           ],
@@ -493,7 +505,9 @@ class _ChordQuizScreenState extends State<ChordQuizScreen> with SingleTickerProv
           _Phase.correct => SuonaColors.ok,
           _Phase.wrong => right ? SuonaColors.ok : SuonaColors.wrong,
         };
-        dots.add(ChordDot(p, color: color, label: _phase != _Phase.asking && right ? '${_chord.fingerOn(p.string)}' : null));
+        dots.add(
+          ChordDot(p, color: color, label: _phase != _Phase.asking && right ? '${_chord.fingerOn(p.string)}' : null),
+        );
       }
       if (_phase == _Phase.wrong) {
         // Fehlende Punkte als grüne Ringe mit Fingernummer
@@ -529,17 +543,17 @@ class _ChordQuizScreenState extends State<ChordQuizScreen> with SingleTickerProv
       }
     }
     return BoardCard(
-        maxWidth: 980,
-        child: ChordBoard(
-          key: ValueKey('cb$_asked'),
-          strings: _strings,
-          dots: dots,
-          openMarks: marks,
-          openColors: markColors,
-          naming: _naming,
-          lowStringOnTop: _state.settings.lowStringOnTop,
-          onTap: _task == ChordTask.build && _phase == _Phase.asking ? _tapBoard : null,
-        ),
+      maxWidth: 980,
+      child: ChordBoard(
+        key: ValueKey('cb$_asked'),
+        strings: _strings,
+        dots: dots,
+        openMarks: marks,
+        openColors: markColors,
+        naming: _naming,
+        lowStringOnTop: _state.settings.lowStringOnTop,
+        onTap: _task == ChordTask.build && _phase == _Phase.asking ? _tapBoard : null,
+      ),
     );
   }
 
@@ -570,14 +584,16 @@ class _ChordQuizScreenState extends State<ChordQuizScreen> with SingleTickerProv
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text(tr('Baue', 'Build'), style: display(context.compact ? 20 : 26, color: SuonaColors.muted, weight: FontWeight.w600)),
+        Text(
+          tr('Baue', 'Build'),
+          style: display(context.compact ? 20 : 26, color: SuonaColors.muted, weight: FontWeight.w600),
+        ),
         const SizedBox(width: 14),
         Container(
           padding: EdgeInsets.symmetric(horizontal: context.compact ? 16 : 24, vertical: 4),
           decoration: BoxDecoration(
             gradient: gradientOf(SuonaColors.brand, horizontal: true),
             borderRadius: BorderRadius.circular(20),
-            boxShadow: glowOf(SuonaColors.brand, strength: 0.3),
           ),
           child: Text(chordName(_chord, _naming), style: display(context.compact ? 30 : 40, color: Colors.white)),
         ),
@@ -591,7 +607,11 @@ class _ChordQuizScreenState extends State<ChordQuizScreen> with SingleTickerProv
         : tr('Tippe die Punkte, dann „Fertig“.', 'Tap the dots, then “Done”.');
     return Column(
       children: [
-        Text(hint, textAlign: TextAlign.center, style: body(context.compact ? 13 : 15, color: SuonaColors.muted)),
+        Text(
+          hint,
+          textAlign: TextAlign.center,
+          style: body(context.compact ? 13 : 15, color: SuonaColors.muted),
+        ),
         const SizedBox(height: 8),
         Wrap(
           alignment: WrapAlignment.center,
@@ -752,10 +772,7 @@ class _ChordQuizScreenState extends State<ChordQuizScreen> with SingleTickerProv
     );
   }
 
-  Widget _songTitle() => Text(
-    tr('Lied begleiten', 'Play along'),
-    style: display(context.compact ? 18 : 24),
-  );
+  Widget _songTitle() => Text(tr('Lied begleiten', 'Play along'), style: display(context.compact ? 18 : 24));
 
   Widget _progressDots() => ProgressDots(total: _total, results: _results, size: context.compact ? 14 : 22);
 
@@ -763,7 +780,10 @@ class _ChordQuizScreenState extends State<ChordQuizScreen> with SingleTickerProv
     return Row(
       children: [
         for (var i = 0; i < _cfg.lives; i++)
-          Padding(padding: const EdgeInsets.only(right: 6), child: LifePick(filled: i < _lives)),
+          Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: LifePick(filled: i < _lives),
+          ),
         const SizedBox(width: 10),
         Text(
           tr('${_results.where((r) => r).length} richtig', '${_results.where((r) => r).length} right'),

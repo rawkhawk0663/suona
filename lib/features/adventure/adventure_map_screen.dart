@@ -73,9 +73,7 @@ class AdventureMapScreen extends StatelessWidget {
                       onOpen: (s) {
                         final lock = tour.lockText(state, p, s);
                         if (lock != null) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(lock, style: body(17))),
-                          );
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(lock, style: body(17))));
                           return;
                         }
                         Navigator.of(context).push(
@@ -242,7 +240,6 @@ class _StationNode extends StatelessWidget {
                   border: locked != null
                       ? Border.all(color: SuonaColors.line, width: 1.5)
                       : (isCurrent ? Border.all(color: Colors.white, width: 4) : null),
-                  boxShadow: locked != null ? null : glowOf(colors, strength: isCurrent ? 0.6 : 0.3, blur: isCurrent ? 36 : 20),
                 ),
                 child: Icon(
                   locked != null ? Icons.lock_rounded : tour.stationIcon(station),
@@ -270,18 +267,21 @@ class _StationNode extends StatelessWidget {
             style: display(16, color: locked != null ? SuonaColors.muted : SuonaColors.ink),
           ),
           if (locked == null)
-            Text(
-              '$cleared/${Adventure.levelsPerStation}',
-              style: body(14, color: SuonaColors.muted),
-            )
+            Text('$cleared/${Adventure.levelsPerStation}', style: body(14, color: SuonaColors.muted))
           else if (starHint != null)
             // Wartet nur noch auf Sterne in der vorigen Station.
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                GradientTint(colors: SuonaColors.sun, child: const Icon(Icons.star_rounded, size: 16, color: Colors.white)),
+                GradientTint(
+                  colors: SuonaColors.sun,
+                  child: const Icon(Icons.star_rounded, size: 16, color: Colors.white),
+                ),
                 const SizedBox(width: 2),
-                Text(starHint!, style: body(14, color: SuonaColors.muted, weight: FontWeight.w600)),
+                Text(
+                  starHint!,
+                  style: body(14, color: SuonaColors.muted, weight: FontWeight.w600),
+                ),
               ],
             ),
         ],

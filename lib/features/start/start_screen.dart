@@ -25,28 +25,28 @@ class StartScreen extends StatelessWidget {
                 builder: (context, box) {
                   final small = context.compact;
                   final cards = <Widget>[
-                          for (final p in state.profiles)
-                            _ProfileCard(
-                              profile: p,
-                              onTap: () =>
-                                  Navigator.of(context)
-                                      .push(MaterialPageRoute<void>(builder: (_) => HomeScreen(profileId: p.id))),
-                            ),
-                          _NewProfileCard(
-                            onTap: () async {
-                              final created = await Navigator.of(context)
-                                  .push(MaterialPageRoute<Profile>(builder: (_) => const NewProfileScreen()));
-                              if (created != null && context.mounted) {
-                                await Navigator.of(context)
-                                    .push(MaterialPageRoute<void>(builder: (_) => HomeScreen(profileId: created.id)));
-                              }
-                            },
-                          ),
+                    for (final p in state.profiles)
+                      _ProfileCard(
+                        profile: p,
+                        onTap: () =>
+                            Navigator.of(context)
+                                .push(MaterialPageRoute<void>(builder: (_) => HomeScreen(profileId: p.id))),
+                      ),
+                    _NewProfileCard(
+                      onTap: () async {
+                        final created = await Navigator.of(context)
+                            .push(MaterialPageRoute<Profile>(builder: (_) => const NewProfileScreen()));
+                        if (created != null && context.mounted) {
+                          await Navigator.of(context)
+                              .push(MaterialPageRoute<void>(builder: (_) => HomeScreen(profileId: created.id)));
+                        }
+                      },
+                    ),
                   ];
                   final title = Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      SuonaLogo(size: small ? 64 : 96, glow: true),
+                      SuonaLogo(size: small ? 64 : 96),
                       SizedBox(height: small ? 10 : 18),
                       Text('Suona', style: display(small ? 36 : 60)),
                       const SizedBox(height: 4),

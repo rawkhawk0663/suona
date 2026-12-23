@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:isolate';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -308,7 +309,12 @@ class _RhythmGameScreenState extends State<RhythmGameScreen> with SingleTickerPr
         Expanded(
           child: Align(
             alignment: Alignment.centerLeft,
-            child: ProgressDots(total: _playBars.length, results: _barResults, size: small ? 14 : 20),
+            child: ProgressDots(
+              total: _playBars.length,
+              results: _barResults,
+              size: small ? 14 : 20,
+              unit: (n, t) => tr('Takt $n von $t', 'Bar $n of $t'),
+            ),
           ),
         ),
         SizedBox(width: small ? 8 : 12),
@@ -365,11 +371,17 @@ class _RhythmGameScreenState extends State<RhythmGameScreen> with SingleTickerPr
                 ),
                 if (_loading) _loadingOverlay(),
                 _countOverlay(),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: small ? 8 : 14,
-                  child: Center(child: _feedback()),
+                // Rückmeldung gleich rechts unter der Ziellinie, dort wo das Auge ist.
+                LayoutBuilder(
+                  builder: (context, c) => Stack(
+                    children: [
+                      Positioned(
+                        left: max(56.0, c.maxWidth * RhythmLanePainter.hitX) + (small ? 10 : 16),
+                        top: c.maxHeight * .64 + (small ? 12 : 22),
+                        child: _feedback(),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -447,7 +459,11 @@ class _RhythmGameScreenState extends State<RhythmGameScreen> with SingleTickerPr
     if (f == null) return const SizedBox.shrink();
     final small = context.compact;
     final (String text, List<Color> colors, IconData icon) = switch (f) {
-      _Feedback(extra: true) => (tr('Zu viel', 'Extra tap'), [SuonaColors.muted, SuonaColors.muted], Icons.block_rounded),
+      _Feedback(extra: true) => (
+        tr('Zu viel', 'Extra tap'),
+        [SuonaColors.muted, SuonaColors.muted],
+        Icons.block_rounded,
+      ),
       _Feedback(hit: Hit.perfect) => (tr('Perfekt!', 'Perfect!'), SuonaColors.mint, Icons.auto_awesome_rounded),
       _Feedback(hit: Hit.good) => (tr('Gut', 'Good'), SuonaColors.mint, Icons.check_rounded),
       _Feedback(hit: Hit.close) => (tr('Knapp', 'Close'), SuonaColors.sun, Icons.check_rounded),
@@ -467,7 +483,6 @@ class _RhythmGameScreenState extends State<RhythmGameScreen> with SingleTickerPr
         decoration: BoxDecoration(
           gradient: gradientOf(colors, horizontal: true),
           borderRadius: BorderRadius.circular(999),
-          boxShadow: glowOf(colors, strength: .35, blur: 20),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -477,7 +492,10 @@ class _RhythmGameScreenState extends State<RhythmGameScreen> with SingleTickerPr
             Text(text, style: display(small ? 16 : 22, color: Colors.white)),
             if (timing != null) ...[
               const SizedBox(width: 8),
-              Text(timing, style: display(small ? 13 : 16, color: Colors.white.withValues(alpha: .85), weight: FontWeight.w600)),
+              Text(
+                timing,
+                style: display(small ? 13 : 16, color: Colors.white.withValues(alpha: .85), weight: FontWeight.w600),
+              ),
             ],
             if (f.coins > 0) ...[
               SizedBox(width: small ? 8 : 10),
@@ -511,11 +529,6 @@ class _RhythmGameScreenState extends State<RhythmGameScreen> with SingleTickerPr
               decoration: BoxDecoration(
                 gradient: gradientOf(listening ? SuonaColors.sky : SuonaColors.brand),
                 borderRadius: BorderRadius.circular(small ? 22 : 30),
-                boxShadow: glowOf(
-                  listening ? SuonaColors.sky : SuonaColors.brand,
-                  strength: _pressed ? .7 : .35,
-                  blur: _pressed ? 40 : 26,
-                ),
               ),
               alignment: Alignment.center,
               child: Column(
@@ -528,15 +541,19 @@ class _RhythmGameScreenState extends State<RhythmGameScreen> with SingleTickerPr
                   ),
                   SizedBox(height: small ? 4 : 8),
                   Text(
-                    listening ? tr('Hör zu …', 'Listen …') : tr('Tippen!', 'Tap!'),
+                    listening ? tr('Hör zu …', 'Listen …') : tr('Tippen', 'Tap'),
                     style: display(small ? 22 : 30, color: Colors.white),
                   ),
                   if (desktop && !small)
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
-                      child: Text(
-                        tr('oder Leertaste', 'or space bar'),
-                        style: body(15, color: Colors.white.withValues(alpha: .8), weight: FontWeight.w600),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(tr('oder', 'or'), style: body(15, color: Colors.white.withValues(alpha: .85))),
+                          const SizedBox(width: 8),
+                          const KeyCap(),
+                        ],
                       ),
                     ),
                 ],
@@ -581,7 +598,10 @@ class _RhythmSummaryState extends State<RhythmSummary> {
     final r = widget.round;
     final small = context.compact;
     // Wie beim Vorschlag: Median ohne Ausreisser, damit beide Zahlen passen.
-    final deltas = [for (final n in r.notes) if (n.hit != null && n.hit != Hit.miss) n.delta];
+    final deltas = [
+      for (final n in r.notes)
+        if (n.hit != null && n.hit != Hit.miss) n.delta,
+    ];
     final mean = (Calibration.measure(deltas, minimum: 4)?.offset ?? r.meanDelta) * 1000;
     final hint = r.hits < 4
         ? null
@@ -590,15 +610,47 @@ class _RhythmSummaryState extends State<RhythmSummary> {
         : mean < 0
         ? tr('Eher etwas zu früh (${mean.abs().round()} ms)', 'A little early (${mean.abs().round()} ms)')
         : tr('Eher etwas zu spät (${mean.round()} ms)', 'A little late (${mean.round()} ms)');
-    Widget stat(String label, int n, List<Color> colors) => Padding(
-      padding: EdgeInsets.symmetric(horizontal: small ? 6 : 10),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          GradientTint(colors: colors, child: Text('$n', style: display(small ? 22 : 28, color: Colors.white))),
-          Text(label, style: body(small ? 12 : 14, color: SuonaColors.muted, weight: FontWeight.w600)),
-        ],
+    // Ein Balken: Anteil jeder Trefferart an allen Noten, darunter die Legende.
+    final parts = [
+      (tr('Perfekt', 'Perfect'), r.count(Hit.perfect), SuonaColors.mint),
+      (tr('Gut', 'Good'), r.count(Hit.good), SuonaColors.sky),
+      (tr('Knapp', 'Close'), r.count(Hit.close), SuonaColors.sun),
+      (tr('Verpasst', 'Missed'), r.count(Hit.miss), [SuonaColors.wrong, SuonaColors.wrong]),
+    ];
+    final barHeight = small ? 12.0 : 16.0;
+    final bar = ClipRRect(
+      borderRadius: BorderRadius.circular(barHeight / 2),
+      child: SizedBox(
+        height: barHeight,
+        width: double.infinity,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (_, n, colors) in parts)
+              if (n > 0)
+                Expanded(
+                  flex: n,
+                  child: DecoratedBox(decoration: BoxDecoration(gradient: gradientOf(colors, horizontal: true))),
+                ),
+          ],
+        ),
       ),
+    );
+    Widget legend(String label, int n, List<Color> colors) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: small ? 10 : 12,
+          height: small ? 10 : 12,
+          decoration: BoxDecoration(shape: BoxShape.circle, gradient: gradientOf(colors)),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          '$label ',
+          style: body(small ? 13 : 15, color: SuonaColors.muted, weight: FontWeight.w600),
+        ),
+        Text('$n', style: display(small ? 14 : 16)),
+      ],
     );
     final shift = widget.shift;
     return ConstrainedBox(
@@ -608,20 +660,24 @@ class _RhythmSummaryState extends State<RhythmSummary> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (r.notes.isNotEmpty) bar,
+            SizedBox(height: small ? 8 : 10),
             Wrap(
               alignment: WrapAlignment.center,
+              spacing: small ? 12 : 18,
               runSpacing: 6,
               children: [
-                stat(tr('Perfekt', 'Perfect'), r.count(Hit.perfect), SuonaColors.mint),
-                stat(tr('Gut', 'Good'), r.count(Hit.good), SuonaColors.mint),
-                stat(tr('Knapp', 'Close'), r.count(Hit.close), SuonaColors.sun),
-                stat(tr('Verpasst', 'Missed'), r.count(Hit.miss), [SuonaColors.wrong, SuonaColors.wrong]),
-                if (r.extra > 0) stat(tr('Zu viel', 'Extra'), r.extra, [SuonaColors.muted, SuonaColors.muted]),
+                for (final (label, n, colors) in parts) legend(label, n, colors),
+                if (r.extra > 0) legend(tr('Zu viel', 'Extra'), r.extra, [SuonaColors.muted, SuonaColors.muted]),
               ],
             ),
             if (hint != null) ...[
               SizedBox(height: small ? 6 : 8),
-              Text(hint, textAlign: TextAlign.center, style: body(small ? 14 : 16, weight: FontWeight.w600)),
+              Text(
+                hint,
+                textAlign: TextAlign.center,
+                style: body(small ? 14 : 16, weight: FontWeight.w600),
+              ),
             ],
             if (shift != null) ...[
               SizedBox(height: small ? 8 : 12),
@@ -673,3 +729,28 @@ int defaultRhythmTempo(Profile p) => switch (p.difficulty) {
   Difficulty.teen => 90,
   Difficulty.pro => 100,
 };
+
+/// Die Leertaste als kleine Taste gezeichnet (auf der Tippfläche).
+class KeyCap extends StatelessWidget {
+  const KeyCap({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 2, 12, 3),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(7),
+        border: Border(
+          left: BorderSide(color: Colors.white.withValues(alpha: .6)),
+          top: BorderSide(color: Colors.white.withValues(alpha: .6)),
+          right: BorderSide(color: Colors.white.withValues(alpha: .6)),
+          bottom: BorderSide(color: Colors.white.withValues(alpha: .6), width: 3),
+        ),
+      ),
+      child: Text(
+        tr('Leertaste', 'Space'),
+        style: body(14, color: Colors.white, weight: FontWeight.w600),
+      ),
+    );
+  }
+}

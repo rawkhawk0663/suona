@@ -424,6 +424,7 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
             firstClear: first,
             note: note,
             unlocked: openAfter > openBefore,
+            stage: adv.station,
           ),
         ),
       ),
@@ -724,17 +725,17 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
       marks.add(FretMark(_q.shown!, color: color, label: _phase == _Phase.asking ? '?' : pitchName(_note, _naming)));
     }
     return BoardCard(
-          child: Fretboard(
-            key: ValueKey('fb$_asked'),
-            marks: marks,
-            naming: _naming,
-            lowStringOnTop: _state.settings.lowStringOnTop,
-            activeStrings: _q.onString != null ? {_q.onString!} : range?.strings,
-            minFret: range?.minFret ?? 0,
-            maxFret: range?.maxFret ?? Guitar.maxFret,
-            highlightString: _q.onString ?? (answer ? _tunerString : null),
-            onTap: answer && _phase == _Phase.asking ? _answerFret : null,
-          ),
+      child: Fretboard(
+        key: ValueKey('fb$_asked'),
+        marks: marks,
+        naming: _naming,
+        lowStringOnTop: _state.settings.lowStringOnTop,
+        activeStrings: _q.onString != null ? {_q.onString!} : range?.strings,
+        minFret: range?.minFret ?? 0,
+        maxFret: range?.maxFret ?? Guitar.maxFret,
+        highlightString: _q.onString ?? (answer ? _tunerString : null),
+        onTap: answer && _phase == _Phase.asking ? _answerFret : null,
+      ),
     );
   }
 
@@ -880,7 +881,10 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
       );
     }
     final prompt = switch (_q.type) {
-      QuestionType.fretFromStaff => tr('Spiel die Note auf deiner Gitarre (oder tippe die Stelle)', 'Play the note on your guitar (or tap the spot)'),
+      QuestionType.fretFromStaff => tr(
+        'Spiel die Note auf deiner Gitarre (oder tippe die Stelle)',
+        'Play the note on your guitar (or tap the spot)',
+      ),
       _ => tr('Spiel die Note auf deiner Gitarre!', 'Play the note on your guitar!'),
     };
     return ValueListenableBuilder<PitchReading>(
@@ -995,9 +999,10 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
     final octaveOff = heard != null && (_heardMidi! - _note.midi) % 12 == 0;
     final text = switch (_q.type) {
       _ when ok => '$name!',
-      _ when octaveOff => _heardMidi! > _note.midi
-          ? tr('Richtiger Ton, eine Oktave zu hoch', 'Right note, one octave too high')
-          : tr('Richtiger Ton, eine Oktave zu tief', 'Right note, one octave too low'),
+      _ when octaveOff =>
+        _heardMidi! > _note.midi
+            ? tr('Richtiger Ton, eine Oktave zu hoch', 'Right note, one octave too high')
+            : tr('Richtiger Ton, eine Oktave zu tief', 'Right note, one octave too low'),
       _ when heard != null => tr(
         'Du hast ${pitchName(heard, _naming)} gespielt, gesucht war $name',
         'You played ${pitchName(heard, _naming)}, we wanted $name',
@@ -1050,7 +1055,10 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
             children: [
               if (_hasAccidentals) ...[
                 for (final a in const [Accidental.sharp, Accidental.flat])
-                  Padding(padding: EdgeInsets.only(right: gap), child: modifier(a, accHeight)),
+                  Padding(
+                    padding: EdgeInsets.only(right: gap),
+                    child: modifier(a, accHeight),
+                  ),
                 const SizedBox(width: 8),
               ],
               for (var i = 0; i < Letter.values.length; i++)
@@ -1071,9 +1079,7 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
               alignment: WrapAlignment.center,
               spacing: gap,
               runSpacing: gap,
-              children: [
-                for (final l in Letter.values) letter(l, size, size),
-              ],
+              children: [for (final l in Letter.values) letter(l, size, size)],
             ),
             if (_hasAccidentals) ...[
               SizedBox(height: gap),
@@ -1215,10 +1221,7 @@ class PedalButton extends StatelessWidget {
                   // Handy: nur das Symbol, der Name steht im Hinweis.
                   if (!context.compact) ...[
                     const SizedBox(width: 6),
-                    Text(
-                      item?.name ?? id,
-                      style: display(15, color: lit ? Colors.white : SuonaColors.muted),
-                    ),
+                    Text(item?.name ?? id, style: display(15, color: lit ? Colors.white : SuonaColors.muted)),
                   ],
                 ],
               ),

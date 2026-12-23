@@ -51,60 +51,103 @@ class _RhythmScreenState extends State<RhythmScreen> {
     if (p == null) return const Scaffold();
     final small = context.compact;
     final gap = SizedBox(height: small ? 14 : 22);
+    final r = p.rhythm;
+    final summary = [
+      r.mode.label,
+      RhythmLevel.all[r.level].name,
+      r.groove.label,
+      tr('Tempo ${_tempo(p)}', 'tempo ${_tempo(p)}'),
+    ].join(', ');
     return Scaffold(
       body: AppBackground(
         child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: small ? const EdgeInsets.fromLTRB(16, 10, 16, 24) : const EdgeInsets.fromLTRB(28, 20, 28, 48),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 860),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ScreenHeader(
-                      title: tr('Rhythmus', 'Rhythm'),
-                      subtitle: tr('Mit der Band im Takt', 'In time with the band'),
-                      trailing: [
-                        if (small)
-                          GradientButton(label: tr('Los!', 'Go!'), icon: Icons.play_arrow_rounded, onPressed: () => _start(p))
-                        else
-                          InfoPill(child: CoinCount(p.coins, size: 21)),
-                      ],
-                    ),
-                    gap,
-                    _label(tr('Was willst du spielen?', 'What do you want to play?')),
-                    const SizedBox(height: 8),
-                    _modes(p),
-                    gap,
-                    _label(tr('Welche Noten?', 'Which notes?')),
-                    const SizedBox(height: 8),
-                    _levels(p),
-                    gap,
-                    _label(tr('Welche Musik?', 'Which music?')),
-                    const SizedBox(height: 8),
-                    _grooves(p),
-                    gap,
-                    _tempoCard(p),
-                    SizedBox(height: small ? 10 : 14),
-                    _syncCard(state),
-                    if (!state.settings.sound) ...[SizedBox(height: small ? 10 : 14), _soundOff()],
-                    if (!small) ...[
-                      const SizedBox(height: 28),
-                      Center(
-                        child: GradientButton(
-                          label: tr('Los!', 'Go!'),
-                          icon: Icons.play_arrow_rounded,
-                          height: 66,
-                          fontSize: 26,
-                          onPressed: () => _start(p),
-                        ),
+          child: Column(
+            children: [
+              Expanded(
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: small
+                        ? const EdgeInsets.fromLTRB(16, 10, 16, 24)
+                        : const EdgeInsets.fromLTRB(28, 20, 28, 28),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 860),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ScreenHeader(
+                            title: tr('Rhythmus', 'Rhythm'),
+                            subtitle: tr('Mit der Band im Takt', 'In time with the band'),
+                            trailing: [
+                              if (small)
+                                GradientButton(
+                                  label: tr('Los', 'Go'),
+                                  icon: Icons.play_arrow_rounded,
+                                  onPressed: () => _start(p),
+                                )
+                              else
+                                InfoPill(child: CoinCount(p.coins, size: 21)),
+                            ],
+                          ),
+                          gap,
+                          _label(tr('Was willst du spielen?', 'What do you want to play?')),
+                          const SizedBox(height: 8),
+                          _modes(p),
+                          gap,
+                          _label(tr('Welche Noten?', 'Which notes?')),
+                          const SizedBox(height: 8),
+                          _levels(p),
+                          gap,
+                          _label(tr('Welche Musik?', 'Which music?')),
+                          const SizedBox(height: 8),
+                          _grooves(p),
+                          gap,
+                          _tempoCard(p),
+                          SizedBox(height: small ? 10 : 14),
+                          _syncCard(state),
+                          if (!state.settings.sound) ...[SizedBox(height: small ? 10 : 14), _soundOff()],
+                        ],
                       ),
-                    ],
-                  ],
+                    ),
+                  ),
                 ),
               ),
-            ),
+              // Feste Leiste: was gewählt ist, daneben „Los“ (immer sichtbar).
+              if (!small)
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: SuonaColors.card,
+                    border: Border(top: BorderSide(color: SuonaColors.line)),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 860),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                summary,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: body(16, color: SuonaColors.muted, weight: FontWeight.w600),
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            GradientButton(
+                              label: tr('Los', 'Go'),
+                              icon: Icons.play_arrow_rounded,
+                              height: 60,
+                              fontSize: 22,
+                              onPressed: () => _start(p),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
       ),
@@ -119,6 +162,7 @@ class _RhythmScreenState extends State<RhythmScreen> {
       child: ChoiceCard(
         selected: p.rhythm.mode == m,
         glow: false,
+        mark: true,
         radius: 20,
         padding: EdgeInsets.symmetric(vertical: small ? 10 : 14, horizontal: 12),
         onTap: () => _set(p, () => p.rhythm.mode = m),
@@ -171,6 +215,7 @@ class _RhythmScreenState extends State<RhythmScreen> {
             child: ChoiceCard(
               selected: p.rhythm.level == i,
               glow: false,
+              mark: true,
               radius: 18,
               padding: EdgeInsets.symmetric(vertical: small ? 8 : 12, horizontal: 4),
               onTap: () => _set(p, () => p.rhythm.level = i),
@@ -223,13 +268,17 @@ class _RhythmScreenState extends State<RhythmScreen> {
             child: ChoiceCard(
               selected: p.rhythm.groove == g,
               glow: false,
+              mark: true,
               radius: 18,
               padding: EdgeInsets.symmetric(vertical: small ? 8 : 12, horizontal: 8),
               onTap: () => _set(p, () => p.rhythm.groove = g),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  GradientTint(colors: SuonaColors.sun, child: Icon(icon(g), color: Colors.white, size: small ? 22 : 28)),
+                  GradientTint(
+                    colors: SuonaColors.sun,
+                    child: Icon(icon(g), color: Colors.white, size: small ? 22 : 28),
+                  ),
                   const SizedBox(width: 8),
                   Text(g.label, style: display(small ? 16 : 19)),
                 ],
@@ -271,7 +320,10 @@ class _RhythmScreenState extends State<RhythmScreen> {
               if (p.rhythm.tempo != null)
                 TextButton(
                   onPressed: () => _set(p, () => p.rhythm.tempo = null),
-                  child: Text(tr('Normal', 'Default'), style: body(15, weight: FontWeight.w600, color: SuonaColors.accent)),
+                  child: Text(
+                    tr('Normal', 'Default'),
+                    style: body(15, weight: FontWeight.w600, color: SuonaColors.accent),
+                  ),
                 ),
             ],
           ),
@@ -285,7 +337,10 @@ class _RhythmScreenState extends State<RhythmScreen> {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             dense: small,
-            title: Text(tr('Hilfe-Klick auf jeder Note', 'Helper click on every note'), style: body(small ? 15 : 17, weight: FontWeight.w600)),
+            title: Text(
+              tr('Hilfe-Klick auf jeder Note', 'Helper click on every note'),
+              style: body(small ? 15 : 17, weight: FontWeight.w600),
+            ),
             subtitle: Text(
               tr('Ein leises Holzklötzchen spielt die Noten mit.', 'A soft woodblock plays the notes along.'),
               style: body(small ? 12.5 : 14, color: SuonaColors.muted),
@@ -332,7 +387,8 @@ class _RhythmScreenState extends State<RhythmScreen> {
             colors: SuonaColors.sky,
             height: small ? 40 : 48,
             fontSize: small ? 15 : 17,
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RhythmCalibrationScreen())),
+            onPressed: () =>
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RhythmCalibrationScreen())),
           ),
         ],
       ),
@@ -374,7 +430,10 @@ class _Stars extends StatelessWidget {
       children: [
         for (var i = 0; i < 3; i++)
           i < n
-              ? GradientTint(colors: SuonaColors.sun, child: Icon(Icons.star_rounded, size: size, color: Colors.white))
+              ? GradientTint(
+                  colors: SuonaColors.sun,
+                  child: Icon(Icons.star_rounded, size: size, color: Colors.white),
+                )
               : Icon(Icons.star_rounded, size: size, color: SuonaColors.muted.withValues(alpha: .3)),
       ],
     );
@@ -408,11 +467,23 @@ class _TripletSample extends CustomPainter {
       head.paint(canvas, Offset(x, y - base));
       final sx = x + head.width - stemW / 2;
       stems.add(sx);
-      canvas.drawLine(Offset(sx, y - space * .2), Offset(sx, top), Paint()..color = color..strokeWidth = stemW);
+      canvas.drawLine(
+        Offset(sx, y - space * .2),
+        Offset(sx, top),
+        Paint()
+          ..color = color
+          ..strokeWidth = stemW,
+      );
     }
-    canvas.drawRect(Rect.fromLTRB(stems.first - stemW / 2, top, stems.last + stemW / 2, top + space * .5), Paint()..color = color);
+    canvas.drawRect(
+      Rect.fromLTRB(stems.first - stemW / 2, top, stems.last + stemW / 2, top + space * .5),
+      Paint()..color = color,
+    );
     final three = TextPainter(
-      text: TextSpan(text: '3', style: display(space * 1.55, color: color).copyWith(fontStyle: FontStyle.italic)),
+      text: TextSpan(
+        text: '3',
+        style: display(space * 1.55, color: color).copyWith(fontStyle: FontStyle.italic),
+      ),
       textDirection: TextDirection.ltr,
     )..layout();
     three.paint(canvas, Offset((stems.first + stems.last) / 2 - three.width / 2, top - three.height * .95));

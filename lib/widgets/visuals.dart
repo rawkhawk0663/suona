@@ -63,7 +63,12 @@ class SuonaCard extends StatelessWidget {
       side: BorderSide(color: borderColor ?? SuonaColors.line),
     );
     Widget content = Padding(padding: padding, child: child);
-    if (gradient != null) content = DecoratedBox(decoration: BoxDecoration(gradient: gradient), child: content);
+    if (gradient != null) {
+      content = DecoratedBox(
+        decoration: BoxDecoration(gradient: gradient),
+        child: content,
+      );
+    }
     return Material(
       color: color ?? SuonaColors.card,
       shape: shape,
@@ -120,11 +125,8 @@ class GradientTint extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => ShaderMask(
-    blendMode: BlendMode.srcIn,
-    shaderCallback: (r) => gradientOf(colors).createShader(r),
-    child: child,
-  );
+  Widget build(BuildContext context) =>
+      ShaderMask(blendMode: BlendMode.srcIn, shaderCallback: (r) => gradientOf(colors).createShader(r), child: child);
 }
 
 /// Pillenförmiger Knopf im Verlauf, weisse Schrift. `secondary` ist ruhig
@@ -170,9 +172,7 @@ class GradientButton extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: plain
-                ? body(fontSize * 0.92, color: fg, weight: FontWeight.w600)
-                : display(fontSize, color: fg),
+            style: plain ? body(fontSize * 0.92, color: fg, weight: FontWeight.w600) : display(fontSize, color: fg),
           ),
         ),
       ],
@@ -184,14 +184,16 @@ class GradientButton extends StatelessWidget {
         gradient: plain ? null : gradientOf(colors, horizontal: true),
         color: plain ? SuonaColors.cardHigh : null,
         border: plain ? Border.all(color: SuonaColors.line) : null,
-        boxShadow: plain ? null : glowOf(colors, strength: 0.32),
       ),
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
           borderRadius: BorderRadius.circular(height),
           onTap: onPressed,
-          child: Padding(padding: EdgeInsets.symmetric(horizontal: height * 0.45), child: row),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: height * 0.45),
+            child: row,
+          ),
         ),
       ),
     );
@@ -342,11 +344,21 @@ class MenuTile extends StatelessWidget {
       onTap: locked ? null : onTap,
       padding: EdgeInsets.all(small ? 12 : 20),
       child: compact
-          ? Row(children: [iconBox, SizedBox(width: small ? 12 : 16), Expanded(child: text)])
+          ? Row(
+              children: [
+                iconBox,
+                SizedBox(width: small ? 12 : 16),
+                Expanded(child: text),
+              ],
+            )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [iconBox, SizedBox(height: small ? 8 : 16), text],
+              children: [
+                iconBox,
+                SizedBox(height: small ? 8 : 16),
+                text,
+              ],
             ),
     );
   }
@@ -429,7 +441,10 @@ class CoinCount extends StatelessWidget {
       children: [
         CoinIcon(size: size * 1.4),
         SizedBox(width: size * 0.35),
-        Text('$coins', style: body(size * 0.85, color: color ?? SuonaColors.ink, weight: FontWeight.w600)),
+        Text(
+          '$coins',
+          style: body(size * 0.85, color: color ?? SuonaColors.ink, weight: FontWeight.w600),
+        ),
       ],
     );
   }
@@ -496,7 +511,8 @@ class StreakCount extends StatelessWidget {
   }
 }
 
-/// Auswählbare Karte: gewählt mit violettem Rand und Leuchten.
+/// Auswählbare Karte: gewählt mit einem Rand im Bühnen-Verlauf, auf Wunsch
+/// mit dem kleinen Plektrum in der Ecke ([mark]).
 class ChoiceCard extends StatelessWidget {
   const ChoiceCard({
     super.key,
@@ -506,6 +522,7 @@ class ChoiceCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(12),
     this.radius = 22,
     this.glow = true,
+    this.mark = false,
   });
 
   final Widget child;
@@ -514,32 +531,57 @@ class ChoiceCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final double radius;
 
-  /// Weiches Leuchten hinter dem Inhalt, wenn gewählt (Figuren).
+  /// Weiches Licht hinter dem Inhalt, wenn gewählt (Figuren).
   final bool glow;
+
+  /// Plektrum oben rechts, wenn gewählt.
+  final bool mark;
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
-        boxShadow: selected ? glowOf(SuonaColors.brand, strength: 0.25, blur: 22) : null,
+    const border = 2.5;
+    final small = context.compact;
+    final card = Material(
+      color: selected ? SuonaColors.cardHigh : SuonaColors.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(selected ? radius - border : radius),
+        side: selected ? BorderSide.none : BorderSide(color: SuonaColors.line),
       ),
-      child: Material(
-        color: selected ? SuonaColors.cardHigh : SuonaColors.card,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(radius),
-          side: BorderSide(color: selected ? SuonaColors.accent : SuonaColors.line, width: selected ? 3 : 1),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: DecoratedBox(
-            decoration: BoxDecoration(gradient: selected && glow ? characterGlow() : null),
-            child: Padding(padding: padding, child: child),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: DecoratedBox(
+          decoration: BoxDecoration(gradient: selected && glow ? characterGlow() : null),
+          child: Padding(
+            padding: selected
+                ? padding
+                      .subtract(const EdgeInsets.all(border))
+                      .clamp(EdgeInsets.zero, const EdgeInsets.all(double.infinity))
+                : padding,
+            child: child,
           ),
         ),
       ),
+    );
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(radius),
+              gradient: selected ? gradientOf(SuonaColors.brand) : null,
+            ),
+          ),
+        ),
+        Padding(padding: EdgeInsets.all(selected ? border : 0), child: card),
+        if (selected && mark)
+          Positioned(
+            top: small ? 6 : 8,
+            right: small ? 7 : 10,
+            child: Plectrum(size: small ? 11 : 14),
+          ),
+      ],
     );
   }
 }
@@ -583,7 +625,12 @@ class ScreenHeader extends StatelessWidget {
                 child: Text(title, maxLines: 1, style: display(small ? 22 : 32)),
               ),
               if (subtitle != null && !small)
-                Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: body(15, color: SuonaColors.muted)),
+                Text(
+                  subtitle!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: body(15, color: SuonaColors.muted),
+                ),
             ],
           ),
         ),
@@ -595,20 +642,68 @@ class ScreenHeader extends StatelessWidget {
 
 /// Das App-Symbol (Quadrat mit Verlauf und weisser Marke).
 class SuonaLogo extends StatelessWidget {
-  const SuonaLogo({super.key, this.size = 46, this.glow = false});
+  const SuonaLogo({super.key, this.size = 46});
   final double size;
-  final bool glow;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(size * 0.22),
-        boxShadow: glow ? glowOf(SuonaColors.brand, strength: 0.4, blur: size * 0.5) : null,
-      ),
-      child: Image.asset('assets/brand/suona_icon.png', width: size, height: size, filterQuality: FilterQuality.medium),
-    );
+  Widget build(BuildContext context) =>
+      Image.asset('assets/brand/suona_icon.png', width: size, height: size, filterQuality: FilterQuality.medium);
+}
+
+/// Plektrum aus dem App-Symbol: das kleine Erkennungszeichen für „hier bist
+/// du“ (Fortschritt, Level, Auswahl). Gefüllt oder nur als Rand.
+class Plectrum extends StatelessWidget {
+  const Plectrum({super.key, this.size = 20, this.colors, this.color, this.outline = false});
+
+  /// Breite; die Höhe ist 1,1-mal so gross.
+  final double size;
+
+  /// Verlauf (Standard: Bühnen-Verlauf), oder eine feste [color].
+  final List<Color>? colors;
+  final Color? color;
+  final bool outline;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: Size(size, size * 1.1),
+    painter: _PlectrumPainter(color: color, colors: colors ?? SuonaColors.brand, outline: outline),
+  );
+}
+
+class _PlectrumPainter extends CustomPainter {
+  _PlectrumPainter({required this.color, required this.colors, required this.outline});
+  final Color? color;
+  final List<Color> colors;
+  final bool outline;
+
+  /// Form im Raum 20 × 22: runde Schultern, bauchige Seiten, Spitze unten.
+  static Path shape(Size size) {
+    final sx = size.width / 20, sy = size.height / 22;
+    return Path()
+      ..moveTo(10 * sx, 21 * sy)
+      ..cubicTo(6 * sx, 17 * sy, 1 * sx, 10.5 * sy, 1 * sx, 6.5 * sy)
+      ..cubicTo(1 * sx, 3 * sy, 4.5 * sx, 1 * sy, 10 * sx, 1 * sy)
+      ..cubicTo(15.5 * sx, 1 * sy, 19 * sx, 3 * sy, 19 * sx, 6.5 * sy)
+      ..cubicTo(19 * sx, 10.5 * sy, 14 * sx, 17 * sy, 10 * sx, 21 * sy)
+      ..close();
   }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..isAntiAlias = true;
+    if (color != null) {
+      paint.color = color!;
+    } else {
+      paint.shader = gradientOf(colors).createShader(Offset.zero & size);
+    }
+    if (outline) {
+      paint
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = max(1.5, size.width / 10);
+    }
+    canvas.drawPath(shape(size), paint);
+  }
+
+  @override
+  bool shouldRepaint(_PlectrumPainter old) => old.color != color || old.colors != colors || old.outline != outline;
 }

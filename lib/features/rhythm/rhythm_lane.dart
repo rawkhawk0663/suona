@@ -19,12 +19,8 @@ class _G {
 /// Das laufende Notenband: eine Linie auf weissem Papier, die Noten kommen
 /// von rechts auf die Ziellinie zu ([hitX] Anteil der Breite).
 class RhythmLanePainter extends CustomPainter {
-  RhythmLanePainter({
-    required this.round,
-    required this.time,
-    required this.listenLabel,
-    required this.yourTurnLabel,
-  }) : super(repaint: time);
+  RhythmLanePainter({required this.round, required this.time, required this.listenLabel, required this.yourTurnLabel})
+    : super(repaint: time);
 
   final RhythmRound round;
 
@@ -113,17 +109,9 @@ class RhythmLanePainter extends CustomPainter {
       canvas.drawLine(Offset(x, y - space * 2), Offset(x, y + space * 2), p);
     }
 
-    // Ziellinie mit weichem Leuchten
-    final glow = Rect.fromLTRB(x0 - space * 1.6, 0, x0 + space * 1.6, h);
-    canvas.drawRect(
-      glow,
-      Paint()
-        ..shader = LinearGradient(
-          colors: [SuonaColors.paperBrand.withValues(alpha: 0), SuonaColors.paperBrand.withValues(alpha: .22), SuonaColors.paperBrand.withValues(alpha: 0)],
-        ).createShader(glow),
-    );
+    // Ziellinie (ohne Leuchten, dafür etwas kräftiger)
     canvas.drawRRect(
-      RRect.fromRectAndRadius(Rect.fromLTRB(x0 - 1.5, space, x0 + 1.5, h - space), const Radius.circular(2)),
+      RRect.fromRectAndRadius(Rect.fromLTRB(x0 - 2, space, x0 + 2, h - space), const Radius.circular(2)),
       Paint()..color = SuonaColors.paperBrand,
     );
 

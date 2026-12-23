@@ -78,7 +78,14 @@ abstract class TourSpec {
   /// Linke Seite der Station: was hier neu ist.
   Widget stationInfo(BuildContext context, SuonaState s, Profile p, int station);
 
-  Future<void> startLevel(BuildContext context, SuonaState s, Profile p, int station, int level, {bool replace = false});
+  Future<void> startLevel(
+    BuildContext context,
+    SuonaState s,
+    Profile p,
+    int station,
+    int level, {
+    bool replace = false,
+  });
 }
 
 /// Das Noten-Abenteuer: vom Kinderzimmer ins Stadion.
@@ -89,8 +96,10 @@ class NoteTour extends TourSpec {
   String get title => tr('Abenteuer', 'Adventure');
 
   @override
-  String subtitle(SuonaState s, Profile p) =>
-      tr('Vom Kinderzimmer ins Stadion · ${s.curriculumOf(p).name}', 'From the bedroom to the stadium · ${s.curriculumOf(p).name}');
+  String subtitle(SuonaState s, Profile p) => tr(
+    'Vom Kinderzimmer ins Stadion · ${s.curriculumOf(p).name}',
+    'From the bedroom to the stadium · ${s.curriculumOf(p).name}',
+  );
 
   @override
   String stationName(int station) => Adventure.stationName(station);
@@ -140,10 +149,7 @@ class NoteTour extends TourSpec {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          tr('Neue Töne hier', 'New notes here'),
-          style: display(MediaQuery.sizeOf(context).height < 520 ? 16 : 20),
-        ),
+        Text(tr('Neue Töne hier', 'New notes here'), style: display(MediaQuery.sizeOf(context).height < 520 ? 16 : 20)),
         const SizedBox(height: 6),
         Container(
           height: MediaQuery.sizeOf(context).height < 520 ? 76 : 120,
@@ -161,8 +167,14 @@ class NoteTour extends TourSpec {
   }
 
   @override
-  Future<void> startLevel(BuildContext context, SuonaState s, Profile p, int station, int level, {bool replace = false}) =>
-      startNoteLevel(context, s, p, station, level, replace: replace);
+  Future<void> startLevel(
+    BuildContext context,
+    SuonaState s,
+    Profile p,
+    int station,
+    int level, {
+    bool replace = false,
+  }) => startNoteLevel(context, s, p, station, level, replace: replace);
 }
 
 /// Wo es im Abenteuer weitergeht: das erste offene Level ohne Stern.
@@ -191,4 +203,13 @@ String? unlockNote(TourSpec tour, SuonaState s, Profile p, int station, int open
   final next = station + 1;
   if (next >= tour.stationCount || tour.lockOf(s, p, next) != StationLock.stars) return null;
   return tour.lockText(s, p, next);
+}
+
+/// Station, auf deren Bühne die Figur steht (Startseite, Ergebnis): die, in
+/// der das Kind gerade spielt. Wartet die nächste noch, ist es die vorige.
+int homeStage(SuonaState state, Profile profile) {
+  const tour = NoteTour();
+  final next = nextStop(tour, state, profile);
+  if (next.done) return tour.stationCount - 1;
+  return next.waiting ? (next.station - 1).clamp(0, tour.stationCount - 1) : next.station;
 }

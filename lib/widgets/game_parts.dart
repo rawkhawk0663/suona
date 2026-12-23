@@ -1,3 +1,6 @@
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../app/l10n.dart';
@@ -49,7 +52,6 @@ class AnswerButton extends StatelessWidget {
         AnswerState.hint => Border.all(color: SuonaColors.ok, width: 3),
         _ => null,
       },
-      boxShadow: right ? glowOf(SuonaColors.mint, strength: 0.45) : null,
     );
     final fg = state == AnswerState.right || state == AnswerState.wrong ? Colors.white : SuonaColors.ink;
     return AnimatedOpacity(
@@ -82,7 +84,13 @@ class AnswerButton extends StatelessWidget {
 
 /// Knopf für ♯ und ♭ (Bravura-Zeichen). Gewählt im Bühnen-Verlauf.
 class AccidentalKey extends StatelessWidget {
-  const AccidentalKey({super.key, required this.glyph, required this.selected, required this.height, required this.onTap});
+  const AccidentalKey({
+    super.key,
+    required this.glyph,
+    required this.selected,
+    required this.height,
+    required this.onTap,
+  });
 
   final String glyph;
   final bool selected;
@@ -101,7 +109,6 @@ class AccidentalKey extends StatelessWidget {
         gradient: selected ? gradientOf(SuonaColors.brand) : null,
         color: selected ? null : SuonaColors.card,
         border: selected ? null : Border.all(color: SuonaColors.line),
-        boxShadow: selected ? glowOf(SuonaColors.brand, strength: 0.3, blur: 18) : null,
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -150,11 +157,12 @@ class FeedbackBadge extends StatelessWidget {
       FeedbackKind.wrong => [SuonaColors.wrong, SuonaColors.wrong],
     };
     return Container(
-      padding: small ? const EdgeInsets.symmetric(horizontal: 14, vertical: 6) : const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
+      padding: small
+          ? const EdgeInsets.symmetric(horizontal: 14, vertical: 6)
+          : const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
       decoration: BoxDecoration(
         gradient: gradientOf(colors, horizontal: true),
         borderRadius: BorderRadius.circular(999),
-        boxShadow: glowOf(colors, strength: 0.4, blur: 28),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -165,10 +173,15 @@ class FeedbackBadge extends StatelessWidget {
             size: small ? 20 : 28,
           ),
           SizedBox(width: small ? 6 : 10),
-          Flexible(child: Text(text, style: display(small ? 17 : 26, color: Colors.white))),
+          Flexible(
+            child: Text(text, style: display(small ? 17 : 26, color: Colors.white)),
+          ),
           if (extra != null) ...[
             const SizedBox(width: 8),
-            Text(extra!, style: display(small ? 13 : 18, color: Colors.white70, weight: FontWeight.w600)),
+            Text(
+              extra!,
+              style: display(small ? 13 : 18, color: Colors.white70, weight: FontWeight.w600),
+            ),
           ],
           if (gain != null) ...[
             SizedBox(width: small ? 8 : 12),
@@ -180,38 +193,132 @@ class FeedbackBadge extends StatelessWidget {
   }
 }
 
-/// Punkte für die Fragen einer Runde: Mint = richtig, rot = falsch.
+/// Fortschritt einer Runde als Linie: ein Punkt pro Frage (Mint = richtig,
+/// rot = falsch), das Plektrum zeigt, wo man gerade ist, daneben „3 von 10“.
 class ProgressDots extends StatelessWidget {
-  const ProgressDots({super.key, required this.total, required this.results, this.size = 22});
+  const ProgressDots({super.key, required this.total, required this.results, this.size = 22, this.unit});
   final int total;
   final List<bool> results;
+
+  /// Grösse (wie früher der Durchmesser der Punkte).
   final double size;
+
+  /// Statt „3 von 10“ z. B. „Takt 3 von 8“: bekommt die laufende Nummer.
+  final String Function(int current, int total)? unit;
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: size * 0.36,
-      runSpacing: size * 0.28,
-      children: [
-        for (var i = 0; i < total; i++)
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: i < results.length && results[i] ? gradientOf(SuonaColors.mint) : null,
-              color: i < results.length
-                  ? (results[i] ? null : SuonaColors.wrong)
-                  : SuonaColors.cardHigh,
-              border: i < results.length
-                  ? null
-                  : Border.all(color: i == results.length ? SuonaColors.accent : SuonaColors.line, width: i == results.length ? 2.5 : 1),
+    final current = results.length.clamp(0, total);
+    final shown = (current + 1).clamp(1, total);
+    final label = unit?.call(shown, total) ?? tr('$shown von $total', '$shown of $total');
+    final height = size * 1.7;
+    return LayoutBuilder(
+      builder: (context, c) {
+        final labelSpace = max(90.0, size * 5.5);
+        final width = (c.maxWidth - labelSpace).clamp(size * 4, total * size * 1.6 + size);
+        final pad = size * 0.5;
+        final step = total <= 1 ? 0.0 : (width - 2 * pad) / (total - 1);
+        final x = pad + step * current.clamp(0, total - 1);
+        final pick = max(15.0, size * 0.9);
+        return Row(
+          children: [
+            SizedBox(
+              width: width,
+              height: height,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned.fill(
+                    child: CustomPaint(
+                      painter: _TrackPainter(
+                        total: total,
+                        results: List.of(results),
+                        size: size,
+                        pad: pad,
+                        line: SuonaColors.track,
+                        future: SuonaColors.line,
+                        ok: SuonaColors.mint,
+                        wrong: SuonaColors.wrong,
+                      ),
+                    ),
+                  ),
+                  if (current < total)
+                    AnimatedPositioned(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOut,
+                      left: x - pick / 2,
+                      top: height - size * 0.45 - pick * 1.1 + size * 0.12,
+                      child: Plectrum(size: pick),
+                    ),
+                ],
+              ),
             ),
-          ),
-      ],
+            SizedBox(width: size * 0.6),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: body(max(14, size * 0.72), color: SuonaColors.muted, weight: FontWeight.w600),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
+}
+
+class _TrackPainter extends CustomPainter {
+  _TrackPainter({
+    required this.total,
+    required this.results,
+    required this.size,
+    required this.pad,
+    required this.line,
+    required this.future,
+    required this.ok,
+    required this.wrong,
+  });
+  final int total;
+  final List<bool> results;
+  final double size, pad;
+  final Color line, future, wrong;
+  final List<Color> ok;
+
+  @override
+  void paint(Canvas canvas, Size area) {
+    final y = area.height - size * 0.45;
+    final w = size * 0.2;
+    final step = total <= 1 ? 0.0 : (area.width - 2 * pad) / (total - 1);
+    final base = Paint()
+      ..color = line
+      ..strokeWidth = w
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(Offset(pad, y), Offset(area.width - pad, y), base);
+    final done = results.length.clamp(0, total);
+    if (done > 0) {
+      final end = pad + step * (done.clamp(1, total) - (done >= total ? 1 : 0));
+      final rect = Rect.fromLTRB(pad, y - w, end, y + w);
+      canvas.drawLine(
+        Offset(pad, y),
+        Offset(end, y),
+        Paint()
+          ..shader = gradientOf(ok, horizontal: true).createShader(rect)
+          ..strokeWidth = w
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+    for (var i = 0; i < total; i++) {
+      final c = Offset(pad + step * i, y);
+      final color = i < results.length ? (results[i] ? ok.first : wrong) : future;
+      canvas.drawCircle(c, size * (i < results.length ? 0.24 : 0.17), Paint()..color = color);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_TrackPainter old) =>
+      !listEquals(old.results, results) || old.total != total || old.size != size || old.line != line;
 }
 
 /// „Combo ×2“ im Belohnungs-Verlauf.
@@ -229,7 +336,6 @@ class ComboBadge extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: gradientOf(SuonaColors.sun, horizontal: true),
         borderRadius: BorderRadius.circular(999),
-        boxShadow: glowOf(SuonaColors.sun, strength: 0.3, blur: 18),
       ),
       child: Text(small ? '×$multiplier' : 'Combo ×$multiplier', style: display(small ? 14 : 17, color: Colors.white)),
     );

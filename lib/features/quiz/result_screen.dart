@@ -5,6 +5,8 @@ import '../../app/theme.dart';
 import '../../core/game/rewards.dart';
 import '../../core/profiles/profile.dart';
 import '../../core/suona_state.dart';
+import '../../widgets/stage.dart';
+import '../adventure/tour.dart';
 import '../../widgets/visuals.dart';
 
 /// Ergebnis eines Abenteuer-Levels.
@@ -15,6 +17,7 @@ class AdventureOutcome {
     required this.firstClear,
     this.note,
     this.unlocked = false,
+    this.stage,
   });
   final bool passed;
   final bool crowdGone;
@@ -25,6 +28,9 @@ class AdventureOutcome {
 
   /// [note] meldet eine neu geöffnete Station.
   final bool unlocked;
+
+  /// Station des Noten-Abenteuers, auf deren Bühne die Figur steht.
+  final int? stage;
 }
 
 /// Ergebnis einer Runde: Sterne, Münzen, Streak. Gilt für Noten und Akkorde.
@@ -114,31 +120,30 @@ class ResultScreen extends StatelessWidget {
     final profile = state.profiles.where((p) => p.id == profileId).firstOrNull;
     final small = context.compact;
     final buttons = Wrap(
-          spacing: small ? 8 : 16,
-          runSpacing: small ? 8 : 12,
-          alignment: WrapAlignment.center,
-          direction: small ? Axis.vertical : Axis.horizontal,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            if (adventure != null && adventure!.passed && profile != null && next != null)
-              ?next!(context, state, profile),
-            GradientButton(
-              label: tr('Nochmal', 'Again'),
-              icon: Icons.replay_rounded,
-              height: 60,
-              fontSize: 21,
-              onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: again)),
-            ),
-            GradientButton(
-              label: adventure != null ? tr('Zur Karte', 'To the map') : tr('Fertig', 'Done'),
-              icon: adventure != null ? Icons.map_rounded : Icons.home_rounded,
-              secondary: true,
-              height: 60,
-              fontSize: 21,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ],
-        );
+      spacing: small ? 8 : 16,
+      runSpacing: small ? 8 : 12,
+      alignment: WrapAlignment.center,
+      direction: small ? Axis.vertical : Axis.horizontal,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (adventure != null && adventure!.passed && profile != null && next != null) ?next!(context, state, profile),
+        GradientButton(
+          label: tr('Nochmal', 'Again'),
+          icon: Icons.replay_rounded,
+          height: 60,
+          fontSize: 21,
+          onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: again)),
+        ),
+        GradientButton(
+          label: adventure != null ? tr('Zur Karte', 'To the map') : tr('Fertig', 'Done'),
+          icon: adventure != null ? Icons.map_rounded : Icons.home_rounded,
+          secondary: true,
+          height: 60,
+          fontSize: 21,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ],
+    );
     final details = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -222,47 +227,74 @@ class ResultScreen extends StatelessWidget {
         if (!small) ...[const SizedBox(height: 28), buttons],
       ],
     );
-    final character = profile == null
+    // Die Figur steht auf der Bühne ihrer Station (im Abenteuer: der gespielten).
+    final stage = profile == null
         ? const SizedBox()
-        : Container(
-            width: small ? 220 : 320,
-            height: small ? null : 230,
-            decoration: BoxDecoration(gradient: characterGlow(strength: 1.2)),
-            child: CharacterView(profile.look),
+        : SuonaCard(
+            radius: small ? 20 : 24,
+            padding: EdgeInsets.zero,
+            child: StageView(station: adventure?.stage ?? homeStage(state, profile), look: profile.look),
           );
     return Scaffold(
       body: AppBackground(
         child: SafeArea(
-          child: Center(
-            child: small
-                // Handy quer: Figur links, Ergebnis rechts.
-                ? Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+          child: LayoutBuilder(
+            builder: (context, c) {
+              if (small) {
+                // Handy quer: Bühne mit Knöpfen links, Ergebnis rechts.
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                  child: Row(
                     children: [
                       SizedBox(
-                        width: 240,
+                        width: 250,
                         child: Column(
                           children: [
-                            Expanded(child: character),
+                            Expanded(child: stage),
                             const SizedBox(height: 8),
                             buttons,
-                            const SizedBox(height: 10),
                           ],
                         ),
                       ),
                       const SizedBox(width: 16),
-                      Flexible(
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                          child: details,
-                        ),
+                      Expanded(
+                        child: SingleChildScrollView(padding: const EdgeInsets.symmetric(vertical: 8), child: details),
                       ),
                     ],
-                  )
-                : SingleChildScrollView(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(children: [character, details]),
                   ),
+                );
+              }
+              if (c.maxWidth >= 900 && c.maxHeight >= 560) {
+                // Breit: Bühne links, Ergebnis rechts.
+                return Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1320),
+                    child: Padding(
+                      padding: const EdgeInsets.all(28),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SizedBox(width: (c.maxWidth * 0.4).clamp(360.0, 540.0), child: stage),
+                          const SizedBox(width: 32),
+                          Expanded(
+                            child: Center(child: SingleChildScrollView(child: details)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }
+              return SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  children: [
+                    SizedBox(height: 300, width: 420, child: stage),
+                    details,
+                  ],
+                ),
+              );
+            },
           ),
         ),
       ),
@@ -270,7 +302,6 @@ class ResultScreen extends StatelessWidget {
   }
 }
 
-/// Neue Station frei (Mint) oder wie viele Sterne noch fehlen (Belohnungs-Verlauf).
 class _UnlockNote extends StatelessWidget {
   const _UnlockNote({required this.text, required this.unlocked});
   final String text;

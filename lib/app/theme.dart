@@ -141,11 +141,6 @@ LinearGradient gradientOf(List<Color> colors, {bool horizontal = false}) => Line
   colors: colors,
 );
 
-/// Weiches Leuchten unter einem farbigen Knopf.
-List<BoxShadow> glowOf(List<Color> colors, {double strength = 0.38, double blur = 26}) => [
-  BoxShadow(color: colors.last.withValues(alpha: strength), blurRadius: blur, offset: const Offset(0, 10)),
-];
-
 /// Schriften: Sora für Überschriften, Knöpfe und Zahlen, IBM Plex Sans für Text.
 const kDisplayFont = 'Sora';
 const kBodyFont = 'Plex';
@@ -246,32 +241,53 @@ ThemeData buildSuonaTheme(Palette p) {
       color: p.card,
       elevation: 0,
       margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: p.line)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: p.line),
+      ),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: p.card,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24), side: BorderSide(color: p.line)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: p.line),
+      ),
       titleTextStyle: h(22),
     ),
     bottomSheetTheme: BottomSheetThemeData(backgroundColor: p.card, surfaceTintColor: Colors.transparent),
     popupMenuTheme: PopupMenuThemeData(
       color: p.cardHigh,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: p.line)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: p.line),
+      ),
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: p.cardHigh,
       contentTextStyle: TextStyle(fontFamily: kBodyFont, fontSize: 16, color: p.ink),
       behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: p.line)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: p.line),
+      ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: p.cardHigh,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: p.line)),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: p.line)),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: violet, width: 2)),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: p.line),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: p.line),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: violet, width: 2),
+      ),
     ),
     chipTheme: ChipThemeData(
       backgroundColor: p.cardHigh,

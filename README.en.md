@@ -16,9 +16,9 @@ From the bedroom to the big stage with Luna and Fuzz.</p>
 
 Suona is a learning game for children and teenagers aged about 6 to 20 who play the guitar. They read notes, find them on the fretboard, collect coins and practise day by day. Suona was made by a guitar teacher for their own lessons. It runs on Windows (for example on a Surface), and an Android version is available for testing.
 
-Suona has a **dark design with glowing colour gradients** and big buttons that are easy to hit with a finger. A **light mode** can be switched on in the teacher area.
+Suona has a **dark design with bold colour gradients** and big buttons that are easy to hit with a finger. On the home screen the character stands on the **stage of its current stop**: the bedroom, the garage, the school hall and so on up to the stadium. Below it, one tap continues the adventure. The tiles on the right show what you practise: sheet music, fretboard, chord shape or rhythm. A **light mode** can be switched on in the teacher area.
 
-<p align="center"><img src="bilder/startseite.png" width="760" alt="Suona’s home screen: the character on the left, the adventure and game modes on the right"></p>
+<p align="center"><img src="bilder/startseite.png" width="760" alt="Suona’s home screen: the character on its stage with “Continue the adventure” on the left, the exercises on the right"></p>
 
 Suona comes in **German and English**. It needs **no account**, collects **no data**, has **no ads** and **nothing to buy**, and it works **without the internet**.
 

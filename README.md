@@ -16,9 +16,9 @@ Mit Luna und Fuzz vom Kinderzimmer auf die grosse Bühne.</p>
 
 Suona ist ein Lernspiel für Kinder und Jugendliche von etwa 6 bis 20 Jahren, die Gitarre spielen. Sie lesen Noten, finden Töne auf dem Griffbrett, sammeln Münzen und üben Tag für Tag. Gemacht wurde Suona von einem Gitarrenlehrer für den eigenen Unterricht. Es läuft auf Windows (zum Beispiel auf dem Surface), eine Android-Version gibt es zum Testen.
 
-Suona hat ein **dunkles Design mit leuchtenden Farbverläufen** und grossen Knöpfen, die man gut mit dem Finger trifft. Im Lehrerbereich lässt sich auch ein **heller Modus** einschalten.
+Suona hat ein **dunkles Design mit kräftigen Farbverläufen** und grossen Knöpfen, die man gut mit dem Finger trifft. Auf der Startseite steht die Figur auf der **Bühne ihrer Station**: im Kinderzimmer, in der Garage, in der Schulaula und so weiter bis ins Stadion. Darunter geht es mit einem Tipp im Abenteuer weiter. Die Kacheln rechts zeigen gleich, was man übt: Notenblatt, Griffbrett, Akkordgriff oder Rhythmus. Im Lehrerbereich lässt sich auch ein **heller Modus** einschalten.
 
-<p align="center"><img src="bilder/startseite.png" width="760" alt="Die Startseite von Suona: links die Figur, rechts das Abenteuer und die Spielarten"></p>
+<p align="center"><img src="bilder/startseite.png" width="760" alt="Die Startseite von Suona: links die Figur auf ihrer Bühne mit „Weiter im Abenteuer“, rechts die Übungen"></p>
 
 Suona gibt es auf **Deutsch und Englisch**. Es braucht **kein Konto**, sammelt **keine Daten**, hat **keine Werbung** und **nichts zu kaufen**, und es funktioniert **ohne Internet**.
 
